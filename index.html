@@ -398,85 +398,53 @@
         /* ---------- FAB hổ phách (nút "toàn màn hình / hiện toàn bộ sơ đồ") —
            bóng đổ có hướng, mềm mại như ánh sáng thật, viền kim loại mảnh — không quầng sáng ---------- */
         /* Chia khu Trái / Phải — kiểu kính iOS (liquid glass): nền trong mờ, blur + tăng bão hoà, viền sáng mảnh, vệt phản chiếu phía trên */
+        /* 12/2026: 3 nút thu phóng (Trái / Phải / Về giữa) — kính mờ chuẩn (frosted glass):
+           nền trong suốt nhẹ + làm mờ mạnh phần phía sau, viền sáng mảnh 0.5px, ánh sáng mép trên,
+           bóng đổ mềm. Không dùng gradient dày / vệt sáng chéo để kính không bị "nhựa" hay "crôm". */
+        .zone-tab, .glass-fab {
+            --g-bg: rgba(255, 255, 255, .42);
+            --g-bg-on: rgba(255, 255, 255, .66);
+            --g-edge: rgba(255, 255, 255, .75);
+            --g-line: rgba(60, 45, 30, .12);
+            --g-top: rgba(255, 255, 255, .95);
+            --g-shadow: 0 8px 22px -8px rgba(40, 30, 20, .28), 0 1px 3px rgba(40, 30, 20, .08);
+            color: rgba(45, 38, 32, .78);
+            background: var(--g-bg);
+            -webkit-backdrop-filter: blur(16px) saturate(180%);
+            backdrop-filter: blur(16px) saturate(180%);
+            box-shadow: 0 0 0 .5px var(--g-line), inset 0 0 0 .5px var(--g-edge), inset 0 1px 0 var(--g-top), var(--g-shadow);
+            border: 0; -webkit-tap-highlight-color: transparent;
+            transition: background-color .2s ease, color .2s ease, width .15s ease, transform .15s ease;
+        }
+        html[data-theme="dark"] .zone-tab, html[data-theme="dark"] .glass-fab {
+            --g-bg: rgba(255, 255, 255, .08);
+            --g-bg-on: rgba(255, 255, 255, .18);
+            --g-edge: rgba(255, 255, 255, .16);
+            --g-line: rgba(0, 0, 0, .35);
+            --g-top: rgba(255, 255, 255, .22);
+            --g-shadow: 0 10px 26px -8px rgba(0, 0, 0, .65), 0 1px 3px rgba(0, 0, 0, .3);
+            color: rgba(255, 255, 255, .85);
+            -webkit-backdrop-filter: blur(18px) saturate(160%);
+            backdrop-filter: blur(18px) saturate(160%);
+        }
+        .zone-tab:active, .glass-fab:active, .zone-tab.fab-zone-active { background: var(--g-bg-on); }
+        .zone-tab.fab-zone-active { color: rgba(30, 24, 18, .95); }
+        html[data-theme="dark"] .zone-tab.fab-zone-active { color: #fff; }
+        @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+            .zone-tab, .glass-fab { background: rgba(250, 247, 242, .9); }
+            html[data-theme="dark"] .zone-tab, html[data-theme="dark"] .glass-fab { background: rgba(48, 42, 36, .92); }
+        }
+        /* Trái / Phải: dải mỏng sát mép màn hình */
         .zone-tab {
             position: fixed; top: 50%; transform: translateY(-50%); z-index: 40;
-            width: 18px; height: 44px; padding: 0; border: 0;
-            display: flex; align-items: center; justify-content: center;
-            color: rgba(50, 50, 60, .82); overflow: hidden;
-            /* Liquid Glass nền sáng: kính trên nền sáng KHÔNG trắng hơn nền mà hơi xám/đục hơn + có độ dày.
-               Nhìn ra “kính” nhờ: nền phía sau bị blur-bão hòa, viền đôi (xám ngoài / trắng trong),
-               bóng mép dưới tạo độ dày, điểm sáng phản chiếu và bóng đổ rõ. */
-            background:
-                linear-gradient(180deg, rgba(255, 255, 255, .55) 0%, rgba(255, 255, 255, .14) 38%, rgba(140, 146, 160, .16) 100%);
-            -webkit-backdrop-filter: blur(20px) saturate(210%) brightness(.97) contrast(1.06);
-            backdrop-filter: blur(20px) saturate(210%) brightness(.97) contrast(1.06);
-            box-shadow: 0 0 0 .75px rgba(40, 45, 60, .22),
-                        0 10px 22px -6px rgba(30, 35, 50, .32),
-                        0 2px 5px rgba(30, 35, 50, .14),
-                        inset 0 0 0 1px rgba(255, 255, 255, .55),
-                        inset 0 1.5px 1px rgba(255, 255, 255, .95),
-                        inset 0 -9px 12px -7px rgba(40, 45, 60, .20),
-                        inset 0 -1px 1px rgba(255, 255, 255, .6);
-            cursor: pointer; transition: background .2s ease, color .2s ease, width .15s ease, box-shadow .2s ease;
-            -webkit-tap-highlight-color: transparent;
-        }
-        /* điểm sáng phản chiếu ở đỉnh + ánh nhẹ ở đáy */
-        .zone-tab::before {
-            content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-            background:
-                radial-gradient(90% 16% at 50% 5%, rgba(255, 255, 255, .95), rgba(255, 255, 255, 0)),
-                radial-gradient(80% 14% at 50% 97%, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0));
-            border-radius: inherit;
-        }
-        /* vệt sáng chéo mảnh chạy dọc thân kính */
-        .zone-tab::after {
-            content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-            background: linear-gradient(100deg, rgba(255, 255, 255, 0) 18%, rgba(255, 255, 255, .55) 36%, rgba(255, 255, 255, 0) 52%);
-            border-radius: inherit;
+            width: 18px; height: 44px; padding: 0;
+            display: flex; align-items: center; justify-content: center; overflow: hidden; cursor: pointer;
         }
         .zone-tab i { font-size: 10px; line-height: 1; }
         .zone-tab span { display: none; }
         .zone-tab-left { left: 0; border-radius: 0 12px 12px 0; }
         .zone-tab-right { right: 0; border-radius: 12px 0 0 12px; }
-        .zone-tab:active { width: 21px; background: linear-gradient(180deg, rgba(255, 255, 255, .7), rgba(255, 255, 255, .3) 40%, rgba(140, 146, 160, .26)); }
-        /* đang chọn: kính đục hơn, icon đậm hơn (không dùng màu) */
-        .zone-tab.fab-zone-active {
-            color: rgba(0, 0, 0, .9);
-            background: linear-gradient(180deg, rgba(255, 255, 255, .85) 0%, rgba(255, 255, 255, .45) 40%, rgba(150, 156, 170, .32) 100%);
-            box-shadow: 0 0 0 .75px rgba(30, 35, 50, .3),
-                        0 10px 22px -6px rgba(30, 35, 50, .4),
-                        inset 0 0 0 1px rgba(255, 255, 255, .7),
-                        inset 0 1.5px 1px rgba(255, 255, 255, 1),
-                        inset 0 -9px 12px -7px rgba(40, 45, 60, .26);
-        }
-        html[data-theme="dark"] .zone-tab {
-            color: rgba(255, 255, 255, .82);
-            background: linear-gradient(135deg, rgba(255, 255, 255, .20), rgba(255, 255, 255, .06) 55%, rgba(255, 255, 255, .12));
-            -webkit-backdrop-filter: blur(22px) saturate(170%) brightness(1.15);
-            backdrop-filter: blur(22px) saturate(170%) brightness(1.15);
-            box-shadow: 0 0 0 .5px rgba(255, 255, 255, .22),
-                        0 8px 24px -4px rgba(0, 0, 0, .5),
-                        inset 1.5px 1.5px 1.5px -1px rgba(255, 255, 255, .6),
-                        inset -1.5px -1.5px 1.5px -1px rgba(255, 255, 255, .3),
-                        inset 0 0 14px rgba(255, 255, 255, .08);
-        }
-        html[data-theme="dark"] .zone-tab::after { opacity: .35; }
-        html[data-theme="dark"] .zone-tab::before { background: linear-gradient(180deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, 0)); }
-        html[data-theme="dark"] .zone-tab:active { background: linear-gradient(135deg, rgba(255, 255, 255, .32), rgba(255, 255, 255, .16)); }
-        html[data-theme="dark"] .zone-tab.fab-zone-active {
-            color: #fff;
-            background: linear-gradient(135deg, rgba(255, 255, 255, .38), rgba(255, 255, 255, .2));
-            box-shadow: 0 0 0 .5px rgba(255, 255, 255, .35),
-                        0 8px 24px -4px rgba(0, 0, 0, .55),
-                        inset 1.5px 1.5px 1.5px -1px rgba(255, 255, 255, .75),
-                        inset -1.5px -1.5px 1.5px -1px rgba(255, 255, 255, .4),
-                        inset 0 0 14px rgba(255, 255, 255, .14);
-        }
-        @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-            .zone-tab { background: rgba(255, 255, 255, .7); }
-            html[data-theme="dark"] .zone-tab { background: rgba(70, 70, 75, .7); }
-        }
-        /* mobile: dải kéo dài theo chiều cao màn hình, mỏng ở chiều ngang */
+        .zone-tab:active { width: 21px; }
         @media (max-width: 639px) {
             .zone-tab { width: 14px; height: clamp(84px, 26vh, 200px); }
             .zone-tab i { font-size: 9px; }
@@ -484,51 +452,8 @@
             .zone-tab-right { border-radius: 10px 0 0 10px; }
             .zone-tab:active { width: 17px; }
         }
-        /* Nút "Về giữa": cùng kính Liquid Glass với 2 nút Trái / Phải */
-        .glass-fab {
-            position: relative; isolation: isolate; overflow: hidden; border: 0;
-            color: rgba(50, 50, 60, .82);
-            background: linear-gradient(180deg, rgba(255, 255, 255, .55) 0%, rgba(255, 255, 255, .14) 38%, rgba(140, 146, 160, .16) 100%);
-            -webkit-backdrop-filter: blur(20px) saturate(210%) brightness(.97) contrast(1.06);
-            backdrop-filter: blur(20px) saturate(210%) brightness(.97) contrast(1.06);
-            box-shadow: 0 0 0 .75px rgba(40, 45, 60, .22),
-                        0 10px 22px -6px rgba(30, 35, 50, .32),
-                        0 2px 5px rgba(30, 35, 50, .14),
-                        inset 0 0 0 1px rgba(255, 255, 255, .55),
-                        inset 0 1.5px 1px rgba(255, 255, 255, .95),
-                        inset 0 -9px 12px -7px rgba(40, 45, 60, .20),
-                        inset 0 -1px 1px rgba(255, 255, 255, .6);
-            -webkit-tap-highlight-color: transparent;
-        }
-        .glass-fab::before {
-            content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit;
-            background:
-                radial-gradient(62% 26% at 50% 9%, rgba(255, 255, 255, .95), rgba(255, 255, 255, 0)),
-                radial-gradient(54% 20% at 50% 95%, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0));
-        }
-        .glass-fab::after {
-            content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit;
-            background: linear-gradient(120deg, rgba(255, 255, 255, 0) 22%, rgba(255, 255, 255, .5) 40%, rgba(255, 255, 255, 0) 56%);
-        }
-        .glass-fab i { filter: drop-shadow(0 1px 0 rgba(255, 255, 255, .6)); }
-        html[data-theme="dark"] .glass-fab {
-            color: rgba(255, 255, 255, .85);
-            background: linear-gradient(135deg, rgba(255, 255, 255, .20), rgba(255, 255, 255, .06) 55%, rgba(255, 255, 255, .12));
-            -webkit-backdrop-filter: blur(22px) saturate(170%) brightness(1.15);
-            backdrop-filter: blur(22px) saturate(170%) brightness(1.15);
-            box-shadow: 0 0 0 .5px rgba(255, 255, 255, .22),
-                        0 10px 26px -6px rgba(0, 0, 0, .55),
-                        inset 1.5px 1.5px 1.5px -1px rgba(255, 255, 255, .6),
-                        inset -1.5px -1.5px 1.5px -1px rgba(255, 255, 255, .3),
-                        inset 0 0 14px rgba(255, 255, 255, .08);
-        }
-        html[data-theme="dark"] .glass-fab::before { background: linear-gradient(180deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, 0) 50%); }
-        html[data-theme="dark"] .glass-fab::after { opacity: .3; }
-        html[data-theme="dark"] .glass-fab i { filter: none; }
-        @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-            .glass-fab { background: rgba(255, 255, 255, .75); }
-            html[data-theme="dark"] .glass-fab { background: rgba(70, 70, 75, .75); }
-        }
+        /* Về giữa: nút tròn cùng chất kính */
+        .glass-fab { position: relative; overflow: hidden; }
         .zone-tab.hidden { display: none; }
         .fab-glow {
             box-shadow: 0 1px 0 rgba(255,255,255,0.5) inset,
@@ -1209,18 +1134,25 @@
         .tb-label { font-size: var(--fs-label); font-weight: 700; text-transform: uppercase; letter-spacing: .18em; line-height: 1; opacity: .7; }
         /* ===== Ô ORDER MANG VỀ — nằm trong mặt bằng (chỗ trống cạnh bàn 26, khu bên phải), chỉ ở Sơ đồ mặc định =====
            Cố ý làm DỊU: khi trống chỉ là khung nét đứt mờ để không hút mắt khỏi các bàn; có order mới hiện màu trạng thái (vẫn nhẹ hơn ô bàn). */
-        #mapContainer.layout-editing .ta-dock, #mapContainer.ta-off .ta-dock { display: none; }   /* Sơ đồ tùy chọn / đang Sửa: ẩn */
+        #mapContainer.layout-editing .ta-dock, #mapContainer.ta-off .ta-dock, #mapContainer.layout-editing .ta-zone, #mapContainer.ta-off .ta-zone { display: none; }   /* Sơ đồ tùy chọn / đang Sửa: ẩn */
+        /* 12/2026: khung khu Mang về trong phòng lạnh — nét đứt mờ, nhãn ở mép trên (trên màn hình) */
+        .ta-zone { border: 1.5px dashed rgba(201, 160, 74, .22); border-radius: 18px; background: rgba(201, 160, 74, .03); pointer-events: none; }
+        .ta-zone-lbl { position: absolute; left: 0; right: 0; bottom: 14px; transform: rotate(180deg); text-align: center;
+            font-size: 15px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: rgba(201, 160, 74, .5); }
+        .ta-zone-lbl i { margin-right: .35em; }
+        html:not([data-theme="dark"]) .ta-zone { border-color: rgba(169, 121, 58, .28); background: rgba(169, 121, 58, .03); }
+        html:not([data-theme="dark"]) .ta-zone-lbl { color: rgba(140, 98, 45, .6); }
         .ta-card {
-            position: relative; display: flex; align-items: center; gap: .55em;
-            padding: .5em .9em .5em .55em; border-radius: 14px;
-            font-size: calc(var(--fs-num) * .46);
+            position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .45em;
+            width: 140px; height: 110px; padding: .4em; border-radius: 16px;
+            font-size: var(--fs-main);
             background: rgba(42, 32, 23, .55); border: 1.5px dashed rgba(201, 160, 74, .28);
             text-align: left; transition: opacity .2s ease, border-color .2s ease, background-color .2s ease;
             -webkit-tap-highlight-color: transparent;
         }
         .ta-ico { flex-shrink: 0; font-size: 1.15em; color: rgba(201, 160, 74, .55); width: 1.3em; text-align: center; }
-        .ta-txt { display: flex; flex-direction: column; gap: .25em; min-width: 0; line-height: 1; }
-        .ta-title { font-size: 1em; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: rgba(214, 196, 166, .6); white-space: nowrap; }
+        .ta-txt { display: flex; flex-direction: column; align-items: center; gap: .3em; min-width: 0; line-height: 1; text-align: center; }
+        .ta-title { font-size: 1em; font-weight: 700; letter-spacing: .02em; color: rgba(214, 196, 166, .6); white-space: nowrap; }
         .ta-sub { font-size: .9em; font-weight: 600; color: #B9A385; white-space: nowrap; font-variant-numeric: tabular-nums; }
         .ta-sub b { font-weight: 800; }
         .ta-dot { display: inline-block; width: .4em; height: .4em; border-radius: 50%; margin-right: .3em; vertical-align: .1em; background: currentColor; }
@@ -1886,11 +1818,16 @@
                         
                         <!-- Các mảng khối kiến trúc đã nhân 1.5 tọa độ & kích thước -->
                         <div class="absolute top-[45px] left-[450px] w-[285px] h-[360px] rounded-[20px] border border-stone-700/70 bg-espresso-900/40 flex flex-col items-center justify-start pt-3"></div>
-                        <div class="absolute top-[45px] left-[750px] w-[960px] h-[390px] border border-stone-700/70 bg-espresso-900/30 rounded-[20px] flex items-center justify-center">
-                            <div class="text-center opacity-50 rotate-180">
-                                <i class="fa-solid fa-snowflake text-6xl text-tys-600 mb-2"></i>
-                                <div class="text-xl font-semibold text-stone-400 tracking-[0.15em]">PHÒNG LẠNH</div>
+                        <div class="absolute top-[45px] left-[750px] w-[960px] h-[390px] border border-stone-700/70 bg-espresso-900/30 rounded-[20px]">
+                            <!-- 12/2026: nhãn phòng dời vào góc (trên màn hình: góc dưới-phải phòng) để chừa giữa phòng cho khu Mang về -->
+                            <div class="absolute left-[58px] top-[28px] flex items-center gap-3 opacity-50 rotate-180">
+                                <i class="fa-solid fa-snowflake text-3xl text-tys-600"></i>
+                                <div class="text-base font-semibold text-stone-400 tracking-[0.15em]">PHÒNG LẠNH</div>
                             </div>
+                        </div>
+                        <!-- KHU MANG VỀ ở giữa phòng lạnh. Chỉ là khung nền; 4 ô đơn là table-node-32..35 -->
+                        <div class="ta-zone absolute" style="left:1075px;top:145px;width:310px;height:190px">
+                            <span class="ta-zone-lbl"><i class="fa-solid fa-bag-shopping"></i> Mang về</span>
                         </div>
 
                         <div class="absolute top-[435px] left-[1050px] w-[660px] h-[150px] rounded-[20px] border border-stone-700/70 bg-espresso-900/40"></div>
@@ -1959,8 +1896,10 @@
                         <div class="absolute top-[1151px] left-[1969px]" id="table-node-30"></div>
                         <!-- Bàn 31: đặt ở vị trí cũ của bàn 28 -->
                         <div class="absolute top-[1016px] left-[1969px]" id="table-node-31"></div>
-                        <!-- Ô ORDER MANG VỀ (số nội bộ 32): chỗ trống cạnh bàn 26 ở khu bên phải, chỉ hiện ở Sơ đồ mặc định -->
-                        <div class="ta-dock absolute" style="left:1830px;top:690px" id="table-node-32"></div>
+                        <!-- KHU MANG VỀ (số nội bộ 32, 33 = Mang về 1, 2) trong phòng lạnh, chỉ hiện ở Sơ đồ mặc định.
+                             Sơ đồ xoay 180°: ô 1 ở góc trên-trái khu trên màn hình. -->
+                        <div class="ta-dock absolute" style="left:1233px;top:170px" id="table-node-32"></div>
+                        <div class="ta-dock absolute" style="left:1085px;top:170px" id="table-node-33"></div>
                     </div>
 
                     <!-- BỘ CHỌN SƠ ĐỒ — góc trên trái khung sơ đồ. Sơ đồ 1 là mặt bằng gốc của quán;
@@ -2674,23 +2613,26 @@
     </div>
 
     <script>
-        const TOTAL_TABLES = 32;
+        const TOTAL_TABLES = 33;
         // Ô ORDER MANG VỀ (take away): dùng chung mọi logic của một bàn (gọi món, thu tiền, đồng bộ, bàn giao...)
         // với số nội bộ 32; trên giao diện hiện là "Mang về". Tin gửi thu ngân vẫn kèm "BÀN 32" để máy chủ đọc được số.
-        const TAKEAWAY_ID = 32;
-        function isTakeaway(i) { return Number(i) === TAKEAWAY_ID; }
-        function tableName(i) { return isTakeaway(i) ? 'Mang về' : 'Bàn ' + i; }
+        // 12/2026: khu Mang về nhận tối đa 2 đơn cùng lúc = số nội bộ 32, 33 (Mang về 1, 2).
+        const TAKEAWAY_IDS = [32, 33];
+        const TAKEAWAY_ID = 32;   // ô Mang về đầu tiên (giữ để tương thích)
+        function isTakeaway(i) { return TAKEAWAY_IDS.indexOf(Number(i)) !== -1; }
+        function takeawayNo(i) { return TAKEAWAY_IDS.indexOf(Number(i)) + 1; }
+        function tableName(i) { return isTakeaway(i) ? 'Mang về ' + takeawayNo(i) : 'Bàn ' + i; }
         // Bàn bị ẨN HẲN ở mọi sơ đồ (Sơ đồ 1, Sơ đồ 2, cả lúc đang Sửa), danh sách bàn và bộ đếm.
         // Chỉ ẩn hiển thị — dữ liệu bàn vẫn nằm trong bộ nhớ, muốn hiện lại thì bỏ số bàn khỏi mảng này.
         const PERMANENT_HIDDEN_TABLES = [27, 28];
         // Bàn đã GHÉP vào bàn dài (6 -> 11, 9 -> 10, 16 -> 15, 3 -> 2): ẩn ô riêng ở Sơ đồ 1 và Sơ đồ 2. KHÔNG áp dụng cho Sơ đồ tùy chọn (số 3),
         // ở đó các bàn vẫn là ô riêng như cũ — xem isHiddenTable() / longTableOf().
-        const MERGED_HIDDEN_TABLES = [];   // 12/2026: bàn 3, 6, 9, 16 là ô riêng theo vị trí mới (không còn ghép)
+        const MERGED_HIDDEN_TABLES = [16];   // 12/2026: chỉ còn 15+16 ghép thành bàn 15; bàn 3, 6, 9 là ô riêng
         // Bàn dài = ghép 2 ô thành 1: { số bàn: {w, h} kích thước nút (px) }. 102 + khe 10 + 102 = 214.
         // Nút giữ nguyên vị trí gốc của bàn đó và kéo dài về phía ô đã ghép (toạ độ #mapWrapper):
         //   - bàn 11: dài LÊN TRÊN (ô bàn 6 cũ nằm ngay trên);  - bàn 10: dài sang TRÁI (ô bàn 9 cũ nằm ngay bên trái);
         //   - bàn 15: dài sang PHẢI (ô bàn 16 cũ nằm ngay bên phải);  - bàn 2: dài XUỐNG DƯỚI (ô bàn 3 cũ nằm ngay dưới).
-        const LONG_TABLES = {};   // 12/2026: không còn bàn dài ghép 2 ô (trước: 11+6, 10+9, 15+16, 2+3)
+        const LONG_TABLES = { 15: { w: 214, h: 102, right: true } };   // 12/2026: chỉ còn bàn dài 15 (=15+16)
         function isHiddenTable(i) {
             if (PERMANENT_HIDDEN_TABLES.indexOf(i) !== -1) return true;
             if (activeLayout === 1 && [29, 30, 31].indexOf(i) !== -1) return true;   // = HIDDEN_ON_LAYOUT1: không có trên Sơ đồ mặc định nên cũng không đếm / không liệt kê
@@ -2699,7 +2641,7 @@
         function longTableOf(i) { return activeLayout !== 3 ? (LONG_TABLES[i] || null) : null; }
         function visibleTableCount() {
             let n = 0;
-            for (let i = 1; i <= TOTAL_TABLES; i++) if (!isHiddenTable(i)) n++;
+            for (let i = 1; i <= TOTAL_TABLES; i++) if (!isHiddenTable(i) && !isTakeaway(i)) n++;   // chỉ đếm bàn, không đếm ô Mang về
             return n;
         }
         let tablesData = {};
@@ -4858,6 +4800,8 @@
         const tableRenderSig = new Map();
 
         function renderTableNode(i) {
+            // Khu Mang về: một đơn đổi trạng thái thì ô "Đơn mới" có thể dời sang ô khác -> vẽ lại cả 2 ô (có dấu vân tay nên rất nhẹ)
+            if (isTakeaway(i) && !renderTableNode._ta) { renderTableNode._ta = true; try { TAKEAWAY_IDS.forEach(function (k) { renderTableNode(k); }); } finally { renderTableNode._ta = false; } return; }
             const container = document.getElementById(`table-node-${i}`);
             if (!container) return;
             // Sơ đồ (mapWrapper) đã được xoay 180 độ để đổi góc nhìn,
@@ -4911,7 +4855,7 @@
             const zoomMatched = isFiltered && currentFilter !== 'all';
             const opacityClass = isFiltered ? ("opacity-100 scale-100" + (zoomMatched ? " table-filter-zoom" : "")) : "opacity-20 scale-90 pointer-events-none";
             const selectedClass = (activeTableId === i) ? "table-selected-glow" : "";
-            if (isTakeaway(i)) { renderTakeawayCard(container, data, elapsedMins, opacityClass, selectedClass); return; }
+            if (isTakeaway(i)) { renderTakeawayCard(container, data, elapsedMins, opacityClass, selectedClass, takeawayNo(i)); return; }
             const lt = longTableOf(i);
             const longH = lt ? lt.h : 0, longW = lt ? lt.w : 0;
             container.style.marginTop = (lt && lt.h > 102 && !lt.down) ? ('-' + (lt.h - 102) + 'px') : '';
@@ -4954,7 +4898,7 @@
         }
 
         // Thẻ ORDER MANG VỀ (góc dưới-trái khung sơ đồ). Vẫn là .table-btn nên chạm / chạm đúp / nhấn giữ giống bàn thường.
-        function renderTakeawayCard(container, data, mins, opacityClass, selectedClass) {
+        function renderTakeawayCard(container, data, mins, opacityClass, selectedClass, no) {
             container.style.transform = 'rotate(180deg)';   // sơ đồ xoay 180° -> xoay ngược cho chữ đúng chiều
             let state = 'empty', sub = '';
             if (data.status === 'unpaid') {
@@ -4964,18 +4908,27 @@
                 state = 'paid';
                 sub = `<span class="ta-dot"></span>Đã trả <b>${data.total}k</b>`;
             }
-            const chipHtml = billChip(TAKEAWAY_ID, data);
-            const icon = 'fa-bag-shopping';
-            const sig = 'ta\u0001' + state + '\u0001' + sub + '\u0001' + opacityClass + '\u0001' + selectedClass + '\u0001' + chipHtml;
-            if (tableRenderSig.get(TAKEAWAY_ID) === sig && container.firstElementChild) return;
-            tableRenderSig.set(TAKEAWAY_ID, sig);
-            container.innerHTML = `<button type="button" class="table-btn ta-card ta-${state} ${opacityClass} ${selectedClass}" aria-label="Order mang về">
+            const id = TAKEAWAY_IDS[no - 1];
+            // Ô trống: chỉ hiện ô trống ĐẦU TIÊN (dạng "+ Đơn mới"), các ô trống còn lại ẩn để khu gọn
+            let hide = false;
+            if (state === 'empty') {
+                const firstFree = TAKEAWAY_IDS.find(function (k) { return !tablesData[k] || tablesData[k].status === 'empty'; });
+                hide = firstFree !== id;
+            }
+            const chipHtml = billChip(id, data);
+            const title = state === 'empty' ? 'Đơn mới' : 'Mang về ' + no;
+            const icon = state === 'empty' ? 'fa-plus' : 'fa-bag-shopping';
+            const sig = 'ta\u0001' + state + '\u0001' + sub + '\u0001' + opacityClass + '\u0001' + selectedClass + '\u0001' + chipHtml + '\u0001' + hide;
+            container.style.display = hide ? 'none' : '';
+            if (tableRenderSig.get(id) === sig && container.firstElementChild) return;
+            tableRenderSig.set(id, sig);
+            container.innerHTML = `<button type="button" class="table-btn ta-card ta-${state} ${opacityClass} ${selectedClass}" aria-label="${state === 'empty' ? 'Tạo đơn mang về mới' : 'Order mang về ' + no}">
                     ${chipHtml}
                     <span class="ta-ico"><i class="fa-solid ${icon}"></i></span>
-                    <span class="ta-txt"><span class="ta-title">Mang về</span><span class="ta-sub">${sub}</span></span>
+                    <span class="ta-txt"><span class="ta-title">${title}</span><span class="ta-sub">${sub}</span></span>
                 </button>`;
             const btn = container.querySelector('.table-btn');
-            if (btn) attachTableGestureEvents(btn, TAKEAWAY_ID);
+            if (btn) attachTableGestureEvents(btn, id);
         }
 
         function renderMap() {
@@ -5014,9 +4967,10 @@
             for (let i = 1; i <= TOTAL_TABLES; i++) {
                 if (isHiddenTable(i)) continue;   // bàn ẩn hẳn không hiện ở danh sách
                 const data = tablesData[i];
+                if (isTakeaway(i) && data.status === 'empty' && i !== TAKEAWAY_IDS.find(function (k) { return tablesData[k].status === 'empty'; })) continue;   // chỉ giữ 1 ô Mang về trống
 
                 if (currentFilter !== 'all' && data.status !== currentFilter) continue;
-                if (query && !(`bàn ${i}`.includes(query) || i.toString() === query || data.note.toLowerCase().includes(query))) continue;
+                if (query && !(`bàn ${i}`.includes(query) || tableName(i).toLowerCase().includes(query) || i.toString() === query || data.note.toLowerCase().includes(query))) continue;
 
                 const elapsedMins = data.startTime ? Math.floor((Date.now() - data.startTime) / (1000 * 60)) : 0;
                 visibleTables.push({ i, data, elapsedMins });
@@ -5207,8 +5161,8 @@
             activeTableId = tableId;
             const data = tablesData[tableId];
 
-            document.getElementById('modalTableBadge').innerText = isTakeaway(tableId) ? 'MV' : `B${tableId}`;
-            document.getElementById('modalTitle').innerText = isTakeaway(tableId) ? 'Order Mang Về' : `Quản Lý Bàn Số ${tableId}`;
+            document.getElementById('modalTableBadge').innerText = isTakeaway(tableId) ? 'MV' + takeawayNo(tableId) : `B${tableId}`;
+            document.getElementById('modalTitle').innerText = isTakeaway(tableId) ? 'Order Mang Về ' + takeawayNo(tableId) : `Quản Lý Bàn Số ${tableId}`;
             document.getElementById('paymentMethodSelect').value = data.paymentMethod || 'Tiền mặt';
             document.getElementById('tableNoteInput').value = data.note || '';
             document.getElementById('menuSearchInput').value = '';
@@ -7058,7 +7012,7 @@ function togglePassVisibility(inputId, btn) {
                 else if (isFirst)                   { icon = '🆕'; kind = 'ORDER MỚI'; count = added.length + ' món'; }
                 else                                { icon = '➕'; kind = 'GỌI THÊM';  count = added.length + ' món'; }
                 // Order và thanh toán xảy ra cùng lúc: gộp làm 1 thông báo, ghi rõ ĐÃ TRẢ ngay tiêu đề.
-                const title = icon + ' BÀN ' + tableId + (isTakeaway(tableId) ? ' (MANG VỀ)' : '') + ' · ' + kind + ' · ' + count + (table.status === 'paid' ? ' · ĐÃ TRẢ' : '');
+                const title = icon + ' BÀN ' + tableId + (isTakeaway(tableId) ? ' (MANG VỀ ' + takeawayNo(tableId) + ')' : '') + ' · ' + kind + ' · ' + count + (table.status === 'paid' ? ' · ĐÃ TRẢ' : '');
 
                 const both = added.length && removed.length;
                 const parts = [];
@@ -8648,7 +8602,7 @@ function togglePassVisibility(inputId, btn) {
         ['Order 2 người', 'Khi đông khách', 'Trong giờ cao điểm, ADMIN bật chức năng tại mục Thêm › Order 2 người và chỉ định một nhân viên order phụ. Hai máy được phép order đồng thời; dữ liệu bàn được đồng bộ mỗi khi có thao tác lưu, bảo đảm không trùng hoặc mất món.'],
         ['Thứ tự món trên bill', 'Mọi lần gọi món', 'Món gọi trước hiển thị ở trên, món gọi sau được xếp xuống cuối và đánh số thứ tự tăng dần. Đối với bàn gọi thêm, hệ thống hiển thị vạch phân cách “Gọi thêm” giữa món cũ và món mới. Nhân viên căn cứ vạch này để xác định món cần pha chế bổ sung.'],
         ['Bàn giao máy', 'Khi đổi ca', 'Việc bàn giao dữ liệu bàn được thực hiện trực tiếp trên hệ thống tại mục Thêm › Bàn giao máy: chọn người nhận và gửi. Người nhận xác nhận bằng nút Nhận. Không sử dụng hình thức sao chép mã như trước.'],
-        ['Ô order Mang về', 'Khách mua mang đi', 'Bổ sung ô Mang về tại khoảng trống bên trái bàn 21 trên Sơ đồ mặc định. Thao tác ghi món, thu tiền và dọn bàn thực hiện như bàn thông thường. Thông báo gửi thu ngân ghi rõ “BÀN 32 (MANG VỀ)”.'],
+        ['Khu Mang về', 'Khách mua mang đi', 'Khu Mang về được bố trí giữa ô Phòng lạnh trên Sơ đồ mặc định, nhận tối đa 2 đơn cùng lúc (Mang về 1 và Mang về 2). Chạm ô “Đơn mới” để tạo đơn; thao tác ghi món, thu tiền và dọn đơn thực hiện như bàn thông thường. Thông báo gửi thu ngân ghi rõ số đơn, ví dụ “BÀN 32 (MANG VỀ 1)”.'],
         ['Bổ sung món Cacao Đá', 'Giá 24.000đ', 'Món Cacao Đá được bổ sung vào nhóm Cacao - Matcha, áp dụng cùng mức giá với Cacao Nóng.'],
         ['Tắt thông báo bằng thao tác vuốt', 'Áp dụng chung', 'Thông báo hiển thị phía trên màn hình: vuốt lên hoặc sang ngang để tắt. Thông báo 1-Chạm phía dưới: vuốt xuống để tắt. Nút Hoàn tác vẫn sử dụng bình thường.'],
         ['Hiển thị số tiền', 'Áp dụng chung', 'Tổng tiền và các chỉ số ở thanh dưới có hiệu ứng chuyển số khi thay đổi, giúp nhân viên dễ dàng nhận biết số liệu vừa được cập nhật.']
