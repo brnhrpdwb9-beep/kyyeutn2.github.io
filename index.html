@@ -1918,23 +1918,23 @@
                         <!-- Table Nodes (Tọa độ x1.5) — ở Sơ đồ 1 giữ nguyên tọa độ gốc trong HTML;
                              ở Sơ đồ 2 toạ độ được JS ghi đè bằng inline style đã lưu. -->
                         <div class="absolute top-[133px] left-[82px]" id="table-node-1"></div>
-                        <div class="absolute top-[78px] left-[241px]" id="table-node-2"></div>
-                        <div class="absolute top-[190px] left-[241px]" id="table-node-3"></div>
+                        <div class="absolute top-[132px] left-[240px]" id="table-node-2"></div>
+                        <div class="absolute top-[273px] left-[483px]" id="table-node-3"></div>
 
                         <div class="absolute top-[530px] left-[236px]" id="table-node-15"></div>
                         <div class="absolute top-[530px] left-[348px]" id="table-node-16"></div>
 
                         <div class="absolute top-[466px] left-[82px]" id="table-node-4"></div>
                         <div class="absolute top-[598px] left-[82px]" id="table-node-5"></div>
-                        <div class="absolute top-[888px] left-[446px]" id="table-node-6"></div>
+                        <div class="absolute top-[273px] left-[600px]" id="table-node-6"></div>
 
                         <div class="absolute top-[851px] left-[110px]" id="table-node-7"></div>
                         <div class="absolute top-[1003px] left-[161px]" id="table-node-8"></div>
 
-                        <div class="absolute top-[710px] left-[304px]" id="table-node-9"></div>
-                        <div class="absolute top-[710px] left-[416px]" id="table-node-10"></div>
+                        <div class="absolute top-[142px] left-[541px]" id="table-node-9"></div>
+                        <div class="absolute top-[711px] left-[366px]" id="table-node-10"></div>
 
-                        <div class="absolute top-[1000px] left-[446px]" id="table-node-11"></div>
+                        <div class="absolute top-[944px] left-[447px]" id="table-node-11"></div>
                         <div class="absolute top-[1119px] left-[446px]" id="table-node-12"></div>
                         <div class="absolute top-[1119px] left-[618px]" id="table-node-13"></div>
 
@@ -1950,7 +1950,7 @@
                         <div class="absolute top-[1153px] left-[1608px]" id="table-node-24"></div>
                         <div class="absolute top-[1153px] left-[1720px]" id="table-node-25"></div>
 
-                        <div class="absolute top-[1151px] left-[1857px]" id="table-node-26"></div>
+                        <div class="absolute top-[1153px] left-[1962px]" id="table-node-26"></div>
                         <div class="absolute top-[1151px] left-[1969px]" id="table-node-27"></div>
                         <div class="absolute top-[1016px] left-[1969px]" id="table-node-28"></div>
                         
@@ -2685,14 +2685,15 @@
         const PERMANENT_HIDDEN_TABLES = [27, 28];
         // Bàn đã GHÉP vào bàn dài (6 -> 11, 9 -> 10, 16 -> 15, 3 -> 2): ẩn ô riêng ở Sơ đồ 1 và Sơ đồ 2. KHÔNG áp dụng cho Sơ đồ tùy chọn (số 3),
         // ở đó các bàn vẫn là ô riêng như cũ — xem isHiddenTable() / longTableOf().
-        const MERGED_HIDDEN_TABLES = [6, 9, 16, 3];
+        const MERGED_HIDDEN_TABLES = [];   // 12/2026: bàn 3, 6, 9, 16 là ô riêng theo vị trí mới (không còn ghép)
         // Bàn dài = ghép 2 ô thành 1: { số bàn: {w, h} kích thước nút (px) }. 102 + khe 10 + 102 = 214.
         // Nút giữ nguyên vị trí gốc của bàn đó và kéo dài về phía ô đã ghép (toạ độ #mapWrapper):
         //   - bàn 11: dài LÊN TRÊN (ô bàn 6 cũ nằm ngay trên);  - bàn 10: dài sang TRÁI (ô bàn 9 cũ nằm ngay bên trái);
         //   - bàn 15: dài sang PHẢI (ô bàn 16 cũ nằm ngay bên phải);  - bàn 2: dài XUỐNG DƯỚI (ô bàn 3 cũ nằm ngay dưới).
-        const LONG_TABLES = { 11: { w: 102, h: 214 }, 10: { w: 214, h: 102 }, 15: { w: 214, h: 102, right: true }, 2: { w: 102, h: 214, down: true } };   // down: dài XUỐNG DƯỚI (bàn 3 cũ nằm ngay dưới bàn 2)   // right: dài sang PHẢI (bàn 16 cũ nằm ngay bên phải bàn 15)
+        const LONG_TABLES = {};   // 12/2026: không còn bàn dài ghép 2 ô (trước: 11+6, 10+9, 15+16, 2+3)
         function isHiddenTable(i) {
             if (PERMANENT_HIDDEN_TABLES.indexOf(i) !== -1) return true;
+            if (activeLayout === 1 && [29, 30, 31].indexOf(i) !== -1) return true;   // = HIDDEN_ON_LAYOUT1: không có trên Sơ đồ mặc định nên cũng không đếm / không liệt kê
             return activeLayout !== 3 && MERGED_HIDDEN_TABLES.indexOf(i) !== -1;
         }
         function longTableOf(i) { return activeLayout !== 3 ? (LONG_TABLES[i] || null) : null; }
