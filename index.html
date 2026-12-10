@@ -139,6 +139,9 @@
            html cùng màu nền để nếu có chênh vài px cũng không lộ viền lạ; chặn kéo nảy (rubber-band) làm lệch bố cục. */
         html { background-color: #f7f5f0; }
         html.is-standalone, html.is-standalone body { overscroll-behavior: none; }
+        /* Mở bằng Safari/Chrome trên điện thoại: 100vh cao hơn vùng nhìn thấy (tính cả phần dưới thanh công cụ trình duyệt)
+           -> đáy sơ đồ chìm dưới thanh dưới. Dùng 100dvh (chiều cao nhìn thấy thật), máy cũ không hỗ trợ thì giữ 100vh. */
+        body.h-screen { height: 100vh; height: 100dvh; }
         html.is-standalone body.h-screen { height: var(--app-h, 100dvh); }
         html.is-standalone body { position: fixed; inset: 0; width: 100%; height: var(--app-h, 100dvh); }
 
@@ -3252,14 +3255,14 @@
             // Vừa khít khung nhìn; insL / insR / insT = phần mép trái / phải / trên bị nút nổi che (nếu có)
             function fit(ins) {
                 const aw = Math.max(50, availW - ins.left - ins.right);
-                const ah = Math.max(50, availH - ins.top);
+                const ah = Math.max(50, availH - ins.top - (ins.bottom || 0));
                 const sc = Math.min(aw / (maxX - minX), ah / (maxY - minY), MAX_FIT);
                 // màn hình = pan + scale * (kích thước - toạ độ gốc) vì sơ đồ xoay 180° quanh tâm
                 return { sc, px: ins.left + aw / 2 - sc * (MAP_BASE_WIDTH - cxB), py: ins.top + ah / 2 - sc * (MAP_BASE_HEIGHT - cyB) };
             }
             // Các nút/khung nổi có thể đè lên bàn: cụm "Về giữa" (góc phải-dưới), 2 tab Trái/Phải (giữa mép),
             // bộ chọn sơ đồ "Sơ đồ mặc định" (góc trên-trái). Chỉ khi có bàn thật sự bị che mới chừa thêm lề phía đó.
-            const OBSTACLES = [['fabCluster', 'right'], ['layoutSwitcher', 'top']];   // 2 nút khu đã nằm trong fabCluster
+            const OBSTACLES = [['fabCluster', 'corner'], ['layoutSwitcher', 'top']];   // 2 nút khu đã nằm trong fabCluster
             function growInsets(f, ins) {
                 const cr = container.getBoundingClientRect();
                 let grew = false;
@@ -3274,7 +3277,15 @@
                         const sw = c.w * f.sc, sh = c.h * f.sc;
                         if (sx < fr.right && sx + sw > fr.left && sy < fr.bottom && sy + sh > fr.top) {
                             let v;
-                            if (o[1] === 'right') { v = cr.right - fr.left + 6; if (v > ins.right) { ins.right = v; grew = true; } }
+                            if (o[1] === 'corner') {
+                                // Cụm nút nằm ngang ở góc phải-dưới: thử chừa lề PHẢI hoặc lề DƯỚI, chọn cách nào bàn còn to hơn
+                                const vr = cr.right - fr.left + 6, vb = cr.bottom - fr.top + 6;
+                                const tryR = Object.assign({}, ins, { right: Math.max(ins.right, vr) });
+                                const tryB = Object.assign({}, ins, { bottom: Math.max(ins.bottom, vb) });
+                                const pick = fit(tryB).sc >= fit(tryR).sc ? tryB : tryR;
+                                if (pick.right > ins.right || pick.bottom > ins.bottom) { ins.right = pick.right; ins.bottom = pick.bottom; grew = true; }
+                            }
+                            else if (o[1] === 'right') { v = cr.right - fr.left + 6; if (v > ins.right) { ins.right = v; grew = true; } }
                             else if (o[1] === 'left') { v = fr.right - cr.left + 6; if (v > ins.left) { ins.left = v; grew = true; } }
                             else { v = fr.bottom - cr.top + 6; if (v > ins.top) { ins.top = v; grew = true; } }
                             break;
@@ -3283,9 +3294,10 @@
                 });
                 return grew;
             }
-            const ins = { left: 0, right: 0, top: 0 };
+            // Phần đáy khung bị thanh dưới (cố định) che — phòng khi trình duyệt tính chiều cao trang lớn hơn vùng nhìn thấy
+            const ins = { left: 0, right: 0, top: 0, bottom: mapNavOverlap(container) };
             let f = fit(ins);
-            for (let k = 0; k < 3 && growInsets(f, ins); k++) f = fit(ins);   // thu nhỏ dần cho tới khi không còn bàn nào bị đè
+            for (let k = 0; k < 4 && growInsets(f, ins); k++) f = fit(ins);   // thu nhỏ dần cho tới khi không còn bàn nào bị đè
             scale = f.sc; panX = f.px; panY = f.py;
             const wrapper = getMapWrapper();
             if (wrapper) {
@@ -3299,6 +3311,15 @@
             });
         }
 
+        // Số px đáy khung sơ đồ đang nằm dưới thanh dưới (0 nếu không bị che)
+        function mapNavOverlap(container) {
+            const nav = document.getElementById('mobileActionBar');
+            if (!nav || !container) return 0;
+            const nr = nav.getBoundingClientRect();
+            if (!nr.height || getComputedStyle(nav).display === 'none') return 0;
+            return Math.max(0, Math.round(container.getBoundingClientRect().bottom - nr.top));
+        }
+
         function resetZoomAndFit() {
             document.querySelectorAll('.fab-zone-active').forEach(function (b) { b.classList.remove('fab-zone-active'); });
             invalidateMapRect();
@@ -3308,12 +3329,13 @@
             const availH = container.clientHeight;
             if (availW <= 0 || availH <= 0) return;
             
+            const availHv = Math.max(50, availH - mapNavOverlap(container));
             const scaleX = availW / MAP_BASE_WIDTH;
-            const scaleY = availH / MAP_BASE_HEIGHT;
+            const scaleY = availHv / MAP_BASE_HEIGHT;
             scale = Math.min(scaleX, scaleY);
             
             panX = (availW - MAP_BASE_WIDTH * scale) / 2;
-            panY = (availH - MAP_BASE_HEIGHT * scale) / 2;
+            panY = (availHv - MAP_BASE_HEIGHT * scale) / 2;
             
             updateMapTransform();
         }
