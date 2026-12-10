@@ -1205,6 +1205,71 @@
         }
 
         /* =====================================================================
+           TỐI ƯU 12/2026 — HIỆU ỨNG "THỞ" / "SÓNG" CHẠY BẰNG CARD ĐỒ HOẠ
+           Trước: các bàn chưa trả đổi box-shadow / border-color ở từng khung hình -> trình duyệt phải
+           tính lại style + vẽ lại trên luồng chính ~60 lần/giây kể cả lúc không ai chạm máy (nóng máy,
+           tốn pin, giật khi kéo sơ đồ). Nay: quầng sáng nằm sẵn ở một lớp phủ (::before / ::after) và chỉ
+           đổi opacity / transform — hai thuộc tính card đồ hoạ tự chạy, luồng chính rảnh. Màu, nhịp giữ nguyên.
+           ===================================================================== */
+        /* (:not(...) -> hiệu ứng phóng to khi lọc và hiệu ứng giữ 1-Chạm vẫn được ưu tiên như bản cũ) */
+        .table-btn.table-new-unpaid.table-active-breathe:not(.table-filter-zoom),
+        html[data-theme="dark"] .table-btn.table-new-unpaid.table-active-breathe:not(.table-filter-zoom),
+        .table-btn.pulse-unpaid:not(.table-filter-zoom):not(.holding-quick-pay):not(.holding-quick-empty), html[data-theme="dark"] .table-btn.pulse-unpaid:not(.table-filter-zoom):not(.holding-quick-pay):not(.holding-quick-empty),
+        .table-btn.pulse-unpaid-fast:not(.table-filter-zoom):not(.holding-quick-pay):not(.holding-quick-empty), html[data-theme="dark"] .table-btn.pulse-unpaid-fast:not(.table-filter-zoom):not(.holding-quick-pay):not(.holding-quick-empty),
+        .tbadge.tbadge-over { animation: none; }
+        .table-btn.table-new-unpaid.table-active-breathe:not(.table-filter-zoom) { box-shadow: 0 0 0 2px rgba(210,73,44,.28), 0 8px 18px -8px rgba(210,73,44,.50); }
+        html[data-theme="dark"] .table-btn.table-new-unpaid.table-active-breathe:not(.table-filter-zoom) { box-shadow: 0 0 0 1px rgba(226,114,76,.45), 0 0 10px 1px rgba(210,73,44,.45), 0 0 28px 6px rgba(210,73,44,.20); }
+        .table-btn.pulse-unpaid-fast:not(.table-filter-zoom) { border-color: #e2724c; }
+        html[data-theme="dark"] .table-btn.pulse-unpaid-fast:not(.table-filter-zoom) { border-color: #E2896A; }
+        /* Quầng sáng / sóng: lớp phủ ::before của KHUNG CHỨA ô bàn (data-fx do renderTableNode gắn) -> nằm SAU ô bàn,
+           lan ra từ mép ô giống hệt box-shadow cũ. --fx-w / --fx-h = kích thước ô (bàn dài 214px). */
+        [data-fx] { --fx-w: 102; --fx-h: 102; }
+        [data-fx]::before {
+            content: ''; position: absolute; inset: 0; border-radius: 1rem; pointer-events: none; z-index: -1;
+            will-change: opacity, transform;
+        }
+        /* Bàn mới order (<30p): quầng đỏ sáng lên rồi dịu xuống */
+        [data-fx="new"]::before {
+            box-shadow: 0 0 0 3px rgba(210,73,44,.48), 0 10px 24px -6px rgba(210,73,44,.70);
+            opacity: 0; animation: tysGlowFade 3.2s ease-in-out infinite;
+        }
+        html[data-theme="dark"] [data-fx="new"]::before {
+            box-shadow: 0 0 0 1px rgba(226,114,76,.65), 0 0 20px 3px rgba(210,73,44,.65), 0 0 46px 10px rgba(210,73,44,.28);
+        }
+        /* 30p+: dải san hô lan từ mép ô ra 6px rồi tan */
+        [data-fx="late"]::before {
+            --fx-sx: calc(1 + 12 / var(--fx-w)); --fx-sy: calc(1 + 12 / var(--fx-h));
+            background: rgba(226,114,76,.30); animation: tysSpread 2.2s ease-in-out infinite;
+        }
+        html[data-theme="dark"] [data-fx="late"]::before { background: rgba(217,119,87,.32); animation-duration: 2.6s; }
+        /* 45p+: lan 7px, nhanh hơn */
+        [data-fx="over"]::before {
+            --fx-sx: calc(1 + 14 / var(--fx-w)); --fx-sy: calc(1 + 14 / var(--fx-h));
+            background: rgba(226,114,76,.40); animation: tysSpread 1.3s ease-in-out infinite;
+        }
+        html[data-theme="dark"] [data-fx="over"]::before { background: rgba(226,137,106,.42); }
+        /* 45p+: viền chuyển sang đỏ đậm — lớp viền nằm TRÊN nền ô nhưng DƯỚI nhãn (z-index -1 trong ô) */
+        .table-btn.pulse-unpaid-fast:not(.table-filter-zoom)::after {
+            content: ''; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none; z-index: -1;
+            border: 1px solid #c0432b; opacity: 0; will-change: opacity;
+            animation: tysGlowFade 1.3s ease-in-out infinite;
+        }
+        html[data-theme="dark"] .table-btn.pulse-unpaid-fast::after { border-color: #F0A98A; }
+        /* Nhãn "Quá 45p": vòng lan ra (màu nền nhãn nên phần nằm trong nhãn không đổi màu) */
+        .tbadge.tbadge-over::before {
+            display: block; content: ''; position: absolute; inset: -1px; width: auto; height: auto; flex: none;
+            border-radius: inherit; background: #c8341d; pointer-events: none; z-index: -1;
+            box-shadow: none; will-change: opacity, transform;
+            animation: tysBadgeRing 1.6s ease-out infinite;
+        }
+        @keyframes tysGlowFade { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+        @keyframes tysSpread { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0; transform: scale(var(--fx-sx), var(--fx-sy)); } }
+        @keyframes tysBadgeRing { 0% { opacity: .65; transform: scale(1); } 100% { opacity: 0; transform: scale(1.2, 1.8); } }
+        @media (prefers-reduced-motion: reduce) {
+            [data-fx]::before, .table-btn.pulse-unpaid-fast::after, .tbadge.tbadge-over::before { animation: none; opacity: 0; }
+        }
+
+        /* =====================================================================
            THÔNG BÁO NỔI (ackToast): thẻ tối bo tròn, biểu tượng tròn theo mức độ, thanh thời gian ở đáy
            ===================================================================== */
         .atoast-sh {
@@ -4858,6 +4923,14 @@
             if (isTakeaway(i)) { renderTakeawayCard(container, data, elapsedMins, opacityClass, selectedClass, takeawayNo(i)); return; }
             const lt = longTableOf(i);
             const longH = lt ? lt.h : 0, longW = lt ? lt.w : 0;
+            // Hiệu ứng thở / sóng chạy ở lớp phủ của khung chứa (xem CSS [data-fx]). Bàn bị lọc mờ / đang phóng to
+            // theo bộ lọc thì không cần (bản cũ cũng bị animation phóng to thay thế).
+            const fx = (!isFiltered || zoomMatched) ? '' :
+                (bgStyle.indexOf('pulse-unpaid-fast') !== -1 ? 'over' : bgStyle.indexOf('pulse-unpaid') !== -1 ? 'late' : bgStyle.indexOf('table-active-breathe') !== -1 ? 'new' : '');
+            if ((container.dataset.fx || '') !== fx) { if (fx) container.dataset.fx = fx; else delete container.dataset.fx; }
+            const fxW = String(lt ? lt.w : 102), fxH = String(lt ? lt.h : 102);
+            if (container.style.getPropertyValue('--fx-w') !== fxW) container.style.setProperty('--fx-w', fxW);
+            if (container.style.getPropertyValue('--fx-h') !== fxH) container.style.setProperty('--fx-h', fxH);
             container.style.marginTop = (lt && lt.h > 102 && !lt.down) ? ('-' + (lt.h - 102) + 'px') : '';
             container.style.marginLeft = (lt && lt.w > 102 && !lt.right) ? ('-' + (lt.w - 102) + 'px') : '';
             // Ô bàn có transform nên tự thành một lớp riêng: phải nâng cả ô lên thì bàn phóng to mới nằm trên bàn bên cạnh
@@ -8349,9 +8422,16 @@ function togglePassVisibility(inputId, btn) {
             }, 15000); 
         };
 
-        window.addEventListener('resize', resetZoomAndFit);
+        // TỐI ƯU 8 — đổi kích thước màn hình (bàn phím bật/tắt, xoay máy, thanh địa chỉ co giãn) bắn 'resize'
+        // hàng chục lần liên tiếp; trước đây mỗi lần đều canh lại sơ đồ -> giật. Gom lại: canh 1 lần khi đã ổn định.
+        let fitResizeTimer = 0;
+        function scheduleFitOnResize(ms) {
+            clearTimeout(fitResizeTimer);
+            fitResizeTimer = setTimeout(function () { fitResizeTimer = 0; resetZoomAndFit(); }, ms);
+        }
+        window.addEventListener('resize', function () { scheduleFitOnResize(120); });
         window.addEventListener('orientationchange', () => {
-            setTimeout(resetZoomAndFit, 200);
+            scheduleFitOnResize(200);
         });
     </script>
 
