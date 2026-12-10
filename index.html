@@ -428,33 +428,15 @@
             backdrop-filter: blur(18px) saturate(160%);
         }
         .zone-tab:active, .glass-fab:active, .zone-tab.fab-zone-active { background: var(--g-bg-on); }
-        .zone-tab.fab-zone-active { color: rgba(30, 24, 18, .95); }
-        html[data-theme="dark"] .zone-tab.fab-zone-active { color: #fff; }
+        .zone-tab.fab-zone-active, .glass-fab.fab-zone-active { color: rgba(30, 24, 18, .95); }
+        .glass-fab.fab-zone-active { background: var(--g-bg-on); }
+        html[data-theme="dark"] .zone-tab.fab-zone-active, html[data-theme="dark"] .glass-fab.fab-zone-active { color: #fff; }
         @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
             .zone-tab, .glass-fab { background: rgba(250, 247, 242, .9); }
             html[data-theme="dark"] .zone-tab, html[data-theme="dark"] .glass-fab { background: rgba(48, 42, 36, .92); }
         }
-        /* Trái / Phải: dải mỏng sát mép màn hình */
-        .zone-tab {
-            position: fixed; top: 50%; transform: translateY(-50%); z-index: 40;
-            width: 18px; height: 44px; padding: 0;
-            display: flex; align-items: center; justify-content: center; overflow: hidden; cursor: pointer;
-        }
-        .zone-tab i { font-size: 10px; line-height: 1; }
-        .zone-tab span { display: none; }
-        .zone-tab-left { left: 0; border-radius: 0 12px 12px 0; }
-        .zone-tab-right { right: 0; border-radius: 12px 0 0 12px; }
-        .zone-tab:active { width: 21px; }
-        @media (max-width: 639px) {
-            .zone-tab { width: 14px; height: clamp(84px, 26vh, 200px); }
-            .zone-tab i { font-size: 9px; }
-            .zone-tab-left { border-radius: 0 10px 10px 0; }
-            .zone-tab-right { border-radius: 10px 0 0 10px; }
-            .zone-tab:active { width: 17px; }
-        }
-        /* Về giữa: nút tròn cùng chất kính */
+        /* Về giữa + 2 nút khu Trái / Phải: nút tròn cùng chất kính */
         .glass-fab { position: relative; overflow: hidden; }
-        .zone-tab.hidden { display: none; }
         .fab-glow {
             box-shadow: 0 1px 0 rgba(255,255,255,0.5) inset,
                         0 10px 22px -8px rgba(26,21,16,0.35),
@@ -1590,6 +1572,41 @@
         filter: drop-shadow(0 0 .6px rgba(255, 233, 176, .75)) drop-shadow(0 0 5px rgba(232, 188, 98, .45)) drop-shadow(0 0 16px rgba(201, 148, 74, .30)); }
     html[data-theme="dark"] .tys-brand-word {
         filter: drop-shadow(0 0 .5px rgba(255, 235, 185, .55)) drop-shadow(0 0 6px rgba(226, 182, 92, .38)) drop-shadow(0 0 18px rgba(201, 148, 74, .20)); }
+    /* ---- Vệt sáng vàng lướt qua logo (12/2026) ----
+       .tys-glint = cửa sổ nghiêng 58px, mép mờ, trượt từ trái sang phải; .tys-glint-in = bản sao logo sáng,
+       dịch ngược đúng bằng quãng cửa sổ đi nên luôn trùng khít logo thật. Lướt 1,4s rồi nghỉ, lặp mỗi 6s. */
+    .tys-brand { --tys-bw: 200px; --tys-skew: -20deg; }
+    .tys-glint {
+        position: absolute; left: 0; top: -8px; bottom: -8px; width: 58px; overflow: hidden; pointer-events: none; z-index: 1;
+        transform-origin: 0 0; transform: translateX(-60px) skewX(var(--tys-skew));
+        -webkit-mask-image: linear-gradient(90deg, transparent, rgba(0,0,0,.85) 50%, transparent);
+        mask-image: linear-gradient(90deg, transparent, rgba(0,0,0,.85) 50%, transparent);
+        will-change: transform; animation: tysGlintWin 6s cubic-bezier(.45, 0, .25, 1) 1.5s infinite;
+    }
+    .tys-glint-in {
+        position: absolute; left: 0; top: 8px; width: var(--tys-bw); display: flex; align-items: center;
+        transform-origin: 0 -8px; transform: skewX(calc(var(--tys-skew) * -1)) translateX(60px);
+        will-change: transform; animation: tysGlintIn 6s cubic-bezier(.45, 0, .25, 1) 1.5s infinite;
+        color: #FFF1C4;
+    }
+    .tys-glint-in { gap: 12px; }
+    .tys-glint-in .tys-brand-word { background: none; -webkit-text-fill-color: currentColor; color: inherit; filter: none; }
+    .tys-glint-in .tys-brand-mark { filter: none; }
+    .tys-glint-in .tys-brand-clock { visibility: hidden; }
+    html:not([data-theme="dark"]) .tys-glint-in { color: #F6D06A; }   /* nền sáng: vàng tươi (trắng sẽ làm nét lẫn vào nền) */
+    @keyframes tysGlintWin {
+        0%   { transform: translateX(-60px) skewX(var(--tys-skew)); }
+        24%  { transform: translateX(calc(var(--tys-bw) + 20px)) skewX(var(--tys-skew)); }
+        100% { transform: translateX(calc(var(--tys-bw) + 20px)) skewX(var(--tys-skew)); }
+    }
+    @keyframes tysGlintIn {
+        0%   { transform: skewX(calc(var(--tys-skew) * -1)) translateX(60px); }
+        24%  { transform: skewX(calc(var(--tys-skew) * -1)) translateX(calc((var(--tys-bw) + 20px) * -1)); }
+        100% { transform: skewX(calc(var(--tys-skew) * -1)) translateX(calc((var(--tys-bw) + 20px) * -1)); }
+    }
+    @media (min-width: 640px) { .tys-brand { --tys-bw: 250px; } .tys-glint-in { gap: 14px; } }
+    @media (prefers-reduced-motion: reduce) { .tys-glint { display: none; } }
+    html.ui-calm .tys-glint { display: none; }
     @keyframes tysBreath { 0%, 100% { opacity: .72; transform: scale(.97); } 50% { opacity: 1; transform: scale(1.03); } }
     @media (prefers-reduced-motion: reduce) { html[data-theme="dark"] .tys-brand::before { animation: none; } }
     @media (min-width: 640px) {
@@ -1689,6 +1706,12 @@
                         <h1 class="tys-brand-word">TYS COFFEE</h1>
                         <p class="tys-brand-clock" id="liveClock">--:--:--</p>
                     </div>
+                    <!-- Vệt sáng vàng lướt qua logo: "cửa sổ" nghiêng trượt ngang, bên trong là bản sao logo màu sáng
+                         dịch ngược chiều để đứng yên -> chỉ sáng đúng trên nét logo. Chỉ dùng transform (card đồ hoạ tự chạy). -->
+                    <span class="tys-glint" aria-hidden="true"><span class="tys-glint-in">
+                        <svg class="tys-brand-mark"><use href="#tysMarkTight"/></svg>
+                        <span class="tys-brand-txt"><span class="tys-brand-word">TYS COFFEE</span><span class="tys-brand-clock">00:00:00 - 00/00/0000</span></span>
+                    </span></span>
                 </div>
             </div>
         </div>
@@ -1843,22 +1866,43 @@
         </div>
         </nav>
 
-    <!-- Chia khu: 2 "tab cạnh màn hình" mỏng ở giữa mép TRÁI / PHẢI (thay cho 2 nút tròn to). Chạm tab → phóng vào khu phía đó; chạm lại → về toàn bộ. -->
-    <button type="button" onclick="focusMapZone('left')" id="fabZoneLeft" class="map-fab zone-tab zone-tab-left" title="Phóng vào khu bên trái" aria-label="Khu bên trái">
-        <i class="fa-solid fa-angles-left"></i><span>Trái</span>
-    </button>
-    <button type="button" onclick="focusMapZone('right')" id="fabZoneRight" class="map-fab zone-tab zone-tab-right" title="Phóng vào khu bên phải" aria-label="Khu bên phải">
-        <i class="fa-solid fa-angles-right"></i><span>Phải</span>
-    </button>
-
-    <!-- FAB "Về giữa / Hiện toàn bộ sơ đồ" — control kính Liquid Glass, đổ bóng dịu -->
-    <div id="fabCluster" class="fixed right-3 sm:right-6 bottom-[94px] sm:bottom-[104px] z-40 flex flex-col items-center gap-2.5 transition-transform duration-200 ease-out">
+    <!-- CỤM NÚT SƠ ĐỒ (góc dưới phải), 1 hàng: [Khu trái] [Khu phải] [Về giữa].
+         12/2026: 2 thanh mỏng ở mép trái / phải đổi thành 2 nút tròn kính mờ đặt bên trái nút Về giữa.
+         Chạm nút khu → phóng vào khu phía đó; chạm lại → về toàn bộ sơ đồ. -->
+    <div id="fabCluster" class="fixed right-3 sm:right-6 bottom-[94px] sm:bottom-[104px] z-40 flex flex-row items-center gap-2 sm:gap-2.5 transition-transform duration-200 ease-out">
+        <button type="button" onclick="focusMapZone('left')" id="fabZoneLeft" class="map-fab glass-fab zone-fab w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center active:scale-90 transition" title="Phóng vào khu bên trái" aria-label="Khu bên trái">
+            <i class="fa-solid fa-angles-left text-sm"></i>
+        </button>
+        <button type="button" onclick="focusMapZone('right')" id="fabZoneRight" class="map-fab glass-fab zone-fab w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center active:scale-90 transition" title="Phóng vào khu bên phải" aria-label="Khu bên phải">
+            <i class="fa-solid fa-angles-right text-sm"></i>
+        </button>
         <button onclick="resetZoomAndFit()" id="fabRecenter" class="map-fab glass-fab w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center active:scale-90 transition" title="Về giữa - Hiện toàn bộ sơ đồ" aria-label="Về giữa">
         <i class="fa-solid fa-expand text-base"></i>
     </button>
     </div>
 
-    <main class="flex-1 p-1.5 sm:p-2 md:p-3 pb-24 overflow-hidden flex flex-col justify-center items-center relative">
+    <!-- 12/2026: khung sơ đồ kéo sát xuống thanh dưới — chừa ĐÚNG chiều cao thật của thanh dưới (đo bằng JS,
+         đã gồm vùng thanh home của iPhone) thay cho khoảng cố định 96px trước đây. -->
+    <script>
+        (function () {
+            var nav = document.getElementById('mobileActionBar');
+            if (!nav) return;
+            var last = -1;
+            function setNavH() {
+                var h = Math.round(nav.getBoundingClientRect().height);
+                if (h > 0 && h !== last) {
+                    last = h;
+                    document.documentElement.style.setProperty('--nav-h', h + 'px');
+                    if (typeof resetZoomAndFit === 'function' && document.readyState === 'complete') { try { resetZoomAndFit(); } catch (e) {} }
+                }
+            }
+            setNavH();
+            if (window.ResizeObserver) new ResizeObserver(setNavH).observe(nav);
+            window.addEventListener('load', setNavH);
+            window.addEventListener('resize', setNavH);
+        })();
+    </script>
+    <main class="flex-1 p-1.5 sm:p-2 md:p-3 overflow-hidden flex flex-col justify-center items-center relative" style="padding-bottom: var(--nav-h, 6rem)">
         <div class="w-full h-full max-w-[1800px] flex items-center justify-center relative">
             
             <div id="mapView" class="w-full h-full flex items-center justify-center relative overflow-hidden">
@@ -3149,7 +3193,7 @@
             }
             // Các nút/khung nổi có thể đè lên bàn: cụm "Về giữa" (góc phải-dưới), 2 tab Trái/Phải (giữa mép),
             // bộ chọn sơ đồ "Sơ đồ mặc định" (góc trên-trái). Chỉ khi có bàn thật sự bị che mới chừa thêm lề phía đó.
-            const OBSTACLES = [['fabCluster', 'right'], ['fabZoneLeft', 'left'], ['fabZoneRight', 'right'], ['layoutSwitcher', 'top']];
+            const OBSTACLES = [['fabCluster', 'right'], ['layoutSwitcher', 'top']];   // 2 nút khu đã nằm trong fabCluster
             function growInsets(f, ins) {
                 const cr = container.getBoundingClientRect();
                 let grew = false;
@@ -8864,7 +8908,7 @@ function togglePassVisibility(inputId, btn) {
     /* Các phần có thể chỉnh cỡ chữ riêng. sel = vùng giao diện thuộc phần đó. */
     var SEC = [
         { id: 'head',  icon: 'fa-store',            name: 'Đầu trang & đồng hồ',          sel: '#mastheadBar,#adminEntryBar', sample: 'TYS COFFEE · 12:30:45', px: 15 },
-        { id: 'map',   icon: 'fa-diagram-project',  name: 'Sơ đồ bàn',                    sel: '#mapView,#fabCluster,.zone-tab', sample: 'Bàn 12 · 45.000đ · 18 phút', px: 13 },
+        { id: 'map',   icon: 'fa-diagram-project',  name: 'Sơ đồ bàn',                    sel: '#mapView,#fabCluster', sample: 'Bàn 12 · 45.000đ · 18 phút', px: 13 },
         { id: 'list',  icon: 'fa-list-ul',          name: 'Danh sách bàn',                sel: '#listView', sample: 'Bàn 7 — 2 món · 90.000đ', px: 13 },
         { id: 'nav',   icon: 'fa-grip',             name: 'Thanh nút dưới cùng',          sel: '#mobileActionBar', sample: 'Tất cả · Cần thu · Đã trả', px: 12 },
         { id: 'order', icon: 'fa-receipt',          name: 'Chi tiết bàn, gọi món & bill', sel: '#tableModal,#transferModal', sample: 'Cà phê sữa x2 · 50.000đ', px: 13 },
