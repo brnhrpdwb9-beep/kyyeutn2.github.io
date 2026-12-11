@@ -3929,6 +3929,7 @@
         function saveData() {
             try { localStorage.setItem('cafe_tables_tys', JSON.stringify(tablesData)); } catch(e) {}
             updateDashboardStats();
+            if (window.tysMilestoneCheck) window.tysMilestoneCheck();   // mốc tính cả bàn chưa thanh toán
         }
 
 
@@ -8807,23 +8808,23 @@ function togglePassVisibility(inputId, btn) {
 <script>
 (function () {
     'use strict';
-    var WN_VERSION = 'u3-2026-12';
-    var WN_KICKER = 'TYS Coffee · Tháng 12/2026';
-    var WN_TITLE = 'Thông báo cập nhật<br>hệ thống order';
-    // [tên, phạm vi áp dụng (nhãn nhỏ bên phải), nội dung]
+    var WN_VERSION = 'u4-2026-12';
+    var WN_KICKER = 'TYS Coffee · Bản tin mật';
+    var WN_TITLE = 'Có vài thứ<br>vừa lẻn vào app…';
+    var WN_LEAD = 'Không báo trước, cũng chẳng nói hết. Chạm vào từng dòng để mở niêm phong, phần còn lại tự đi tìm nha.';
+    // [tên, nhãn nhỏ bên phải, nội dung]
     var WN_ITEMS = [
-        ['Order 2 người', 'Khi đông khách', 'Trong giờ cao điểm, ADMIN bật chức năng tại mục Thêm › Order 2 người và chỉ định một nhân viên order phụ. Hai máy được phép order đồng thời; dữ liệu bàn được đồng bộ mỗi khi có thao tác lưu, bảo đảm không trùng hoặc mất món.'],
-        ['Thứ tự món trên bill', 'Mọi lần gọi món', 'Món gọi trước hiển thị ở trên, món gọi sau được xếp xuống cuối và đánh số thứ tự tăng dần. Đối với bàn gọi thêm, hệ thống hiển thị vạch phân cách “Gọi thêm” giữa món cũ và món mới. Nhân viên căn cứ vạch này để xác định món cần pha chế bổ sung.'],
-        ['Bàn giao máy', 'Khi đổi ca', 'Việc bàn giao dữ liệu bàn được thực hiện trực tiếp trên hệ thống tại mục Thêm › Bàn giao máy: chọn người nhận và gửi. Người nhận xác nhận bằng nút Nhận. Không sử dụng hình thức sao chép mã như trước.'],
-        ['Khu Mang về', 'Khách mua mang đi', 'Khu Mang về được bố trí giữa ô Phòng lạnh trên Sơ đồ mặc định, nhận tối đa 2 đơn cùng lúc (Mang về 1 và Mang về 2). Chạm ô “Đơn mới” để tạo đơn; thao tác ghi món, thu tiền và dọn đơn thực hiện như bàn thông thường. Thông báo gửi thu ngân ghi rõ số đơn, ví dụ “BÀN 32 (MANG VỀ 1)”.'],
-        ['Bổ sung món Cacao Đá', 'Giá 24.000đ', 'Món Cacao Đá được bổ sung vào nhóm Cacao - Matcha, áp dụng cùng mức giá với Cacao Nóng.'],
-        ['Tắt thông báo bằng thao tác vuốt', 'Áp dụng chung', 'Thông báo hiển thị phía trên màn hình: vuốt lên hoặc sang ngang để tắt. Thông báo 1-Chạm phía dưới: vuốt xuống để tắt. Nút Hoàn tác vẫn sử dụng bình thường.'],
-        ['Hiển thị số tiền', 'Áp dụng chung', 'Tổng tiền và các chỉ số ở thanh dưới có hiệu ứng chuyển số khi thay đổi, giúp nhân viên dễ dàng nhận biết số liệu vừa được cập nhật.']
+        ['Một vị khách nhỏ ở góc sơ đồ', 'Vừa dọn tới', 'Nghe đâu có một bạn lông vàng vừa dọn vào góc dưới sơ đồ. Bạn ấy hay đi tuần, ghé nhắc bàn nào chưa thanh toán, thỉnh thoảng còn tám chuyện với cả team. Chạm thử, giữ lâu thử, kéo thả thử, mỗi cách một phản ứng. Nghe đồn bạn ấy mê phô mai và rất giỏi trốn tìm.'],
+        ['Bốn cánh cửa mỗi ngày', 'Mở dần theo ca', 'Mỗi ngày có bốn cánh cửa khóa kín. Cả team bán càng đắt hàng, cửa càng lần lượt mở ra (bàn đang ngồi chưa thanh toán cũng được tính). Mỗi cánh cửa giấu một bất ngờ, và bạn lông vàng kia cũng được thưởng thêm món đồ mới. Tên các cánh cửa? Mở ra rồi biết.'],
+        ['Nhập bill im lặng', 'Chế độ tàng hình', 'Cần nhập bù bill mà không muốn máy thu ngân “ting ting”? Vào Thêm › Nhập bill im lặng. Khi bật, thao tác bàn trên máy này không gửi thông báo cho thu ngân và được tính như thu ngân đã vào bill. Thanh vàng ở đầu màn hình nhắc bạn đang tàng hình, bấm TẮT để trở lại. Tải lại trang, đăng xuất hay đổi tài khoản là tự tắt. Chỉ dùng khi nhập bù, không dùng cho order thật của khách.'],
+        ['Nút phóng to sơ đồ', 'Góc phải dưới', 'Ba nút tròn ở góc phải: « phóng vào khu bên trái, » phóng vào khu bên phải, nút lớn đưa sơ đồ về toàn cảnh. Chạm lại nút khu đang phóng cũng về toàn cảnh. Lỗi khu bên phải bị nút che mất bàn trên iPhone đã được xử lý, giờ bàn hiện đủ.'],
+        ['Logo biết làm dáng', 'Nhìn kỹ sẽ thấy', 'Ánh vàng trên logo không còn lặp một kiểu nữa: chậm rãi hơn, mỗi lần một dáng khác. Thử đếm xem có tất cả mấy kiểu?']
     ];
     var WN_APP_TITLE = 'Để TYS ngay màn hình chính';
     var WN_APP_TEXT = 'Một chạm là mở, chạy toàn màn hình, không lẫn với tab khác.';
     var WN_APP_BTN = 'Thêm vào màn hình chính';
-    var WN_OK = 'Đã đọc và nắm rõ';
+    var WN_OK = 'Đã rõ, để mình tự khám phá';
+    var WN_SEAL = 'Chạm để mở';
 
     var css = document.createElement('style');
     css.id = 'tysWhatsNewCss';
@@ -8849,6 +8850,16 @@ function togglePassVisibility(inputId, btn) {
         '.wn-dots{flex:1;min-width:12px;border-bottom:1.5px dotted var(--wn-line);transform:translateY(-4px)}',
         '.wn-tag{flex-shrink:0;font-size:11px;font-weight:700;color:var(--wn-gold)}',
         '.wn-desc{margin:5px 0 0 30px;font-size:13px;line-height:1.6;color:var(--wn-mute)}',
+        '.wn-item{cursor:pointer;-webkit-tap-highlight-color:transparent}',
+        '.wn-item .wn-desc{transition:filter .5s ease,opacity .5s ease}',
+        '.wn-item.wn-sealed .wn-desc{filter:blur(5px);opacity:.55;-webkit-user-select:none;user-select:none}',
+        '.wn-item.wn-sealed .wn-tag{display:none}',
+        '.wn-seal{display:none;margin:4px 0 0 30px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--wn-gold)}',
+        '.wn-item.wn-sealed .wn-seal{display:block}',
+        '.wn-item.wn-open .wn-name{animation:wnPop .45s ease}',
+        '@keyframes wnPop{40%{color:var(--wn-gold)}}',
+        '.wn-count{margin-top:12px;font-size:12px;font-weight:700;color:var(--wn-gold);font-variant-numeric:tabular-nums}',
+        '@media (prefers-reduced-motion:reduce){.wn-item .wn-desc{transition:none}}',
         '.wn-app{display:flex;align-items:center;gap:14px;margin:18px 0 14px;padding:14px;border-radius:16px;background:rgba(210,167,91,.1);border:1px dashed rgba(210,167,91,.45)}',
         '.wn-app img{width:46px;height:46px;border-radius:12px;flex-shrink:0}',
         '.wn-app b{display:block;font-size:14px;font-weight:800;line-height:1.3}',
@@ -8879,12 +8890,14 @@ function togglePassVisibility(inputId, btn) {
         +   '<div class="wn-top">'
         +     '<div class="wn-kick"><span>' + esc(WN_KICKER) + '</span><span id="wnWho"></span></div>'
         +     '<h2 class="wn-h" id="wnTitle">' + WN_TITLE + '</h2>'
+        +     '<p class="wn-lead">' + esc(WN_LEAD) + '</p>'
+        +     '<div class="wn-count" id="wnCount"></div>'
         +   '</div>'
         +   '<div class="wn-body">'
         +     WN_ITEMS.map(function (it, i) {
-                  return '<div class="wn-item"><div class="wn-row"><span class="wn-no">' + (i < 9 ? '0' : '') + (i + 1) + '</span>'
+                  return '<div class="wn-item wn-sealed" role="button" tabindex="0" aria-expanded="false"><div class="wn-row"><span class="wn-no">' + (i < 9 ? '0' : '') + (i + 1) + '</span>'
                        + '<span class="wn-name">' + esc(it[0]) + '</span><span class="wn-dots" aria-hidden="true"></span><span class="wn-tag">' + esc(it[1]) + '</span></div>'
-                       + '<p class="wn-desc">' + esc(it[2]) + '</p></div>';
+                       + '<span class="wn-seal">' + esc(WN_SEAL) + '</span><p class="wn-desc">' + esc(it[2]) + '</p></div>';
               }).join('')
         +     '<div class="wn-app" id="wnApp"><img id="wnIcon" alt="">'
         +       '<div><b>' + esc(WN_APP_TITLE) + '</b><p>' + esc(WN_APP_TEXT) + '</p>'
@@ -8907,6 +8920,8 @@ function togglePassVisibility(inputId, btn) {
         $('wnWho').textContent = u && u.name ? 'Gửi: ' + u.name : '';
         $('wnApp').style.display = standalone() ? 'none' : '';
         var ic = appIcon(); if (ic) $('wnIcon').src = ic; else $('wnIcon').style.display = 'none';
+        ov.querySelectorAll('.wn-item').forEach(function (it) { it.classList.add('wn-sealed'); it.classList.remove('wn-open'); it.setAttribute('aria-expanded', 'false'); });
+        countOpen();
         ov.querySelector('.wn-body').scrollTop = 0;
         ov.style.display = 'flex';
         try { ov.focus({ preventScroll: true }); } catch (e) {}
@@ -8914,6 +8929,19 @@ function togglePassVisibility(inputId, btn) {
     function hide() { ov.style.display = 'none'; }
     function done() { mark(); hide(); }
 
+    function countOpen() {
+        var all = ov.querySelectorAll('.wn-item'), open = ov.querySelectorAll('.wn-item:not(.wn-sealed)').length;
+        $('wnCount').textContent = open >= all.length ? 'Đã mở hết ' + all.length + '/' + all.length + ' niêm phong. Giỏi ghê!' : 'Đã mở ' + open + '/' + all.length + ' niêm phong';
+    }
+    function unseal(it) {
+        if (!it || !it.classList.contains('wn-sealed')) return;
+        it.classList.remove('wn-sealed'); it.classList.add('wn-open'); it.setAttribute('aria-expanded', 'true');
+        countOpen();
+    }
+    ov.querySelector('.wn-body').addEventListener('click', function (e) { unseal(e.target.closest && e.target.closest('.wn-item')); });
+    ov.querySelector('.wn-body').addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { var it = e.target.closest && e.target.closest('.wn-item'); if (it) { e.preventDefault(); unseal(it); } }
+    });
     $('wnOk').addEventListener('click', done);
     $('wnAppBtn').addEventListener('click', function () { done(); try { openInstallModal(); } catch (e) {} });
     ov.addEventListener('click', function (e) { if (e.target === ov) done(); e.stopPropagation(); });
@@ -10747,7 +10775,22 @@ function togglePassVisibility(inputId, btn) {
     function readDone() { try { var v = localStorage.getItem(dayKey()); return v === null ? null : (+v || 0); } catch (e) { return null; } }
     function writeDone(v) { try { localStorage.setItem(dayKey(), String(v)); } catch (e) {} }
 
-    // Tổng thu hôm nay trên máy này = các dòng lịch sử (ca hiện tại + các ca đã chốt) có giờ thu trong ngày
+    // Tiền các bàn đang "Chưa thanh toán" cũng được tính vào mốc (trừ món đã thu trước đó - đã nằm trong lịch sử)
+    function unpaidRevenue() {
+        var T; try { T = tablesData; } catch (e) { return 0; }
+        if (!T) return 0;
+        var sum = 0;
+        Object.keys(T).forEach(function (k) {
+            var t = T[k];
+            if (!t || t.status !== 'unpaid') return;
+            try { if (isHiddenTable(Number(k))) return; } catch (e) {}
+            var pre = 0;
+            (t.items || []).forEach(function (i) { if (i && i.prepaid) pre += Number(i.price) || 0; });
+            sum += Math.max(0, (Number(t.total) || 0) - pre);
+        });
+        return sum;
+    }
+    // Tổng hôm nay = bàn chưa thanh toán + các dòng lịch sử (ca hiện tại + các ca đã chốt) có giờ thu trong ngày
     function todayRevenue() {
         var h; try { h = historyData; } catch (e) { return 0; }
         if (!h) return 0;
@@ -10759,7 +10802,7 @@ function togglePassVisibility(inputId, btn) {
         }
         (h.entries || []).forEach(add);
         (h.closedShifts || []).forEach(function (sh) { if ((sh.endAt || sh.closedAt || Date.now()) >= s) (sh.entries || []).forEach(add); });
-        return Math.round(sum * 100) / 100;
+        return Math.round((sum + unpaidRevenue()) * 100) / 100;
     }
     function reachedOf(rev) { var r = 0; MS.forEach(function (m) { if (rev >= m) r = m; }); return r; }
     function nextOf(rev) { for (var i = 0; i < MS.length; i++) if (rev < MS[i]) return MS[i]; return 0; }
@@ -11201,12 +11244,15 @@ function togglePassVisibility(inputId, btn) {
          Bùng nổ: hào quang vàng tỏa quanh người · Đỉnh cao: đội vương miện
        Sắp tới cột mốc kế tiếp: bé nhún nhảy háo hức.
      - Tự chạy tới bàn CHƯA THANH TOÁN (ưu tiên bàn ngồi lâu nhất) để nhắc, rồi chạy về chỗ.
-     - Nói chuyện: chào theo buổi, nhắc uống nước, mừng khi vừa thu tiền xong, báo có khách mới...
-     - Chạm: nhảy lên + nói (gợi ý cột mốc). Chạm 2 lần: xoay vòng. Giữ: được vuốt ve (tim bay).
-       Kéo thả: đặt bé ở chỗ khác, bé nhớ chỗ mới làm "nhà".
-     - Lâu không có gì xảy ra: bé ngủ gật (Zzz), có việc là dậy.
+     - Tự sinh hoạt: đi dạo quanh nhà, hít hít, nhấm phô mai, nhấp cà phê, quét nhà khi quán vắng,
+       ngáp rồi ngủ gật (Zzz), đổ mồ hôi khi đông khách, nhảy mừng khi thu tiền liên tục (combo).
+     - Nói chuyện: chào theo buổi, nhắc sắp hết ca để chốt ca, mừng thu tiền, báo khách mới, đổi giao diện sáng/tối...
+     - Chạm: nhảy + nói (gợi ý cấp / số bàn đang chờ). Chạm 2 lần: xoay vòng. Chạm liên tục: bé dỗi.
+       Giữ: được vuốt ve (tim bay) + mở menu: Cho ăn · Trốn tìm · Nhảy múa · Bàn nào chờ?
+       Kéo thả: thả lên một bàn -> bé báo tình trạng bàn đó rồi về nhà; thả chỗ trống -> làm "nhà" mới.
+       Vuốt mạnh rồi buông: bé bị ném bay, dội tường rồi chóng mặt.
      - Không chạy đi khi đang mở bảng/hộp thoại, đang chỉnh sơ đồ, hoặc vừa chạm vào sơ đồ.
-     Chỉ dùng transform/opacity; hình SVG nhỏ nên rất nhẹ.
+     Chỉ dùng transform/opacity; các chuyển động trong hình chạy theo đợt ngắn nên rất nhẹ.
      ============================================================ -->
 <style>
     #tysPet { position: absolute; left: 0; top: 0; z-index: 22; width: 64px; height: 64px; padding: 0; margin: 0; border: 0; background: none;
@@ -11221,7 +11267,8 @@ function togglePassVisibility(inputId, btn) {
     #tysPet .tp-body { width: 100%; height: 100%; transform-origin: 50% 92%; animation: tpBreathe 3.2s ease-in-out infinite; }
     #tysPet .tp-svg { width: 100%; height: 100%; overflow: visible; display: block; filter: drop-shadow(0 2px 2px rgba(60,35,10,.3)); }
     @keyframes tpBreathe { 50% { transform: scale(1.03, .97); } }
-    #tysPet .tp-tail, #tysPet .tp-ear, #tysPet .tp-eye, #tysPet .tp-f1, #tysPet .tp-f2, #tysPet .tp-stail, #tysPet .tp-aura, #tysPet .tp-steam { transform-box: fill-box; }
+    #tysPet .tp-tail, #tysPet .tp-ear, #tysPet .tp-eye, #tysPet .tp-f1, #tysPet .tp-f2, #tysPet .tp-stail, #tysPet .tp-aura, #tysPet .tp-steam,
+    #tysPet .tp-mo, #tysPet .tp-cheese, #tysPet .tp-broom, #tysPet .tp-sweat, #tysPet .tp-nose, #tysPet .tp-cupg, #tysPet .tp-head, #tysPet .tp-cheekb { transform-box: fill-box; }
     /* các chuyển động trong SVG chỉ chạy theo đợt ngắn (JS bật/tắt) để máy không phải vẽ lại liên tục */
     #tysPet .tp-tail { transform-origin: 100% 40%; }
     #tysPet.wag .tp-tail { animation: tpTail 1.4s ease-in-out 2; }
@@ -11232,11 +11279,12 @@ function togglePassVisibility(inputId, btn) {
     #tysPet .tp-eye { transform-origin: center; }
     #tysPet.blink .tp-eye { animation: tpBlink .17s ease; }
     @keyframes tpBlink { 50% { transform: scaleY(.1); } }
-    #tysPet .tp-eh, #tysPet .tp-es, #tysPet .tp-zz { display: none; }
-    #tysPet.happy .tp-eye, #tysPet.sleep .tp-eye { display: none; }
+    #tysPet .tp-eh, #tysPet .tp-es, #tysPet .tp-ex, #tysPet .tp-zz { display: none; }
+    #tysPet.happy .tp-eye, #tysPet.sleep .tp-eye, #tysPet.dizzy .tp-eye, #tysPet.grumpy .tp-eye { display: none; }
     #tysPet.happy .tp-eh { display: inline; }
-    #tysPet.sleep .tp-es { display: inline; }
-    /* chạy */
+    #tysPet.sleep .tp-es, #tysPet.grumpy .tp-es { display: inline; }
+    #tysPet.dizzy .tp-ex { display: inline; }
+    /* chạy / đi bộ */
     #tysPet.run .tp-body { animation: tpRun .28s ease-in-out infinite; }
     @keyframes tpRun { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-4px) rotate(-4deg); } }
     #tysPet.run .tp-f1 { animation: tpStep .28s ease-in-out infinite; }
@@ -11244,17 +11292,19 @@ function togglePassVisibility(inputId, btn) {
     @keyframes tpStep { 0%, 100% { transform: translateX(-4px); } 50% { transform: translate(4px, -2.5px); } }
     #tysPet.run .tp-tail { animation: tpTailRun .28s ease-in-out infinite; }
     @keyframes tpTailRun { 0%, 100% { transform: rotate(10deg); } 50% { transform: rotate(18deg); } }
+    #tysPet.run.walk .tp-body, #tysPet.run.walk .tp-f1, #tysPet.run.walk .tp-f2, #tysPet.run.walk .tp-tail { animation-duration: .56s; }
+    #tysPet.run.walk .tp-f2 { animation-delay: -.28s; }
     #tysPet .tp-speed { position: absolute; left: -10px; top: 48%; width: 14px; height: 14px; display: none; pointer-events: none; }
     #tysPet .tp-speed i { position: absolute; right: 0; height: 2px; border-radius: 2px; background: rgba(201,148,74,.75); animation: tpSpeed .35s linear infinite; }
     #tysPet .tp-speed i:nth-child(1) { top: 0; width: 12px; } #tysPet .tp-speed i:nth-child(2) { top: 6px; width: 16px; animation-delay: -.12s; } #tysPet .tp-speed i:nth-child(3) { top: 12px; width: 10px; animation-delay: -.24s; }
     @keyframes tpSpeed { from { transform: translateX(6px); opacity: 0; } 40% { opacity: 1; } to { transform: translateX(-10px); opacity: 0; } }
-    #tysPet.run.lv2 .tp-speed { display: block; }
+    #tysPet.run.lv2:not(.walk) .tp-speed { display: block; }
     /* nhảy / xoay / háo hức / được bế / gõ chân */
     #tysPet.jump .tp-body { animation: tpJump .6s cubic-bezier(.3,1.5,.5,1); }
     @keyframes tpJump { 0% { transform: scale(1.12, .84); } 35% { transform: translateY(-26px) scale(.94, 1.08); } 70% { transform: translateY(0) scale(1.08, .9); } 100% { transform: none; } }
     #tysPet.spin .tp-body { animation: tpSpin .8s cubic-bezier(.3,1.2,.4,1); }
     @keyframes tpSpin { 0% { transform: none; } 40% { transform: translateY(-22px) rotate(200deg); } 100% { transform: rotate(360deg); } }
-    #tysPet.excited:not(.run):not(.held):not(.jump):not(.spin) .tp-body { animation: tpHop 1s ease-in-out infinite; }
+    #tysPet.excited:not(.run):not(.held):not(.jump):not(.spin):not(.dance) .tp-body { animation: tpHop 1s ease-in-out infinite; }
     @keyframes tpHop { 0%, 60%, 100% { transform: none; } 75% { transform: translateY(-7px) scale(.97, 1.04); } 88% { transform: scale(1.05, .95); } }
     #tysPet.held .tp-body { transform-origin: 65% 25%; animation: tpDangle .5s ease-in-out infinite alternate; }
     @keyframes tpDangle { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
@@ -11267,6 +11317,74 @@ function togglePassVisibility(inputId, btn) {
     #tysPet .tp-zz b { position: absolute; opacity: 0; animation: tpZ 2.4s ease-out infinite; }
     #tysPet .tp-zz b:nth-child(2) { animation-delay: .8s; font-size: 9px; } #tysPet .tp-zz b:nth-child(3) { animation-delay: 1.6s; font-size: 7px; }
     @keyframes tpZ { 0% { opacity: 0; transform: translate(0, 0); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(10px, -16px); } }
+    /* miệng: ngáp / nhai */
+    #tysPet .tp-mo, #tysPet .tp-cheese, #tysPet .tp-broom, #tysPet .tp-sweat, #tysPet .tp-cheekb { display: none; }
+    #tysPet .tp-mo { transform-origin: center; }
+    #tysPet.yawn .tp-mo, #tysPet.munch .tp-mo { display: inline; }
+    #tysPet.yawn .tp-mo { animation: tpYawn 1.7s ease-in-out forwards; }
+    @keyframes tpYawn { 0% { transform: scale(.3); } 30%, 70% { transform: scale(1.35); } 100% { transform: scale(.2); } }
+    #tysPet .tp-head { transform-origin: 30% 90%; }
+    #tysPet.yawn .tp-head { animation: tpYawnHead 1.7s ease-in-out; }
+    @keyframes tpYawnHead { 30%, 70% { transform: rotate(-9deg); } }
+    #tysPet.yawn .tp-eye { transform: scaleY(.25); }
+    #tysPet.munch .tp-mo { animation: tpMunch .2s ease-in-out infinite alternate; }
+    @keyframes tpMunch { from { transform: scale(.35, .3); } to { transform: scale(.9, .8); } }
+    #tysPet.munch .tp-cheese { display: inline; transform-origin: 0 50%; animation: tpBite 1.8s steps(4, end) forwards; }
+    @keyframes tpBite { from { transform: scale(1); } to { transform: scale(.15); } }
+    #tysPet.munch .tp-cheekb { display: inline; transform-origin: center; animation: tpCheek .2s ease-in-out infinite alternate; }
+    @keyframes tpCheek { from { transform: scale(.85); } to { transform: scale(1.12); } }
+    #tysPet.munch .tp-cup { visibility: hidden; }
+    /* hít hít (mũi) */
+    #tysPet .tp-nose { transform-origin: center; }
+    #tysPet.sniff .tp-nose { animation: tpSniff .16s ease-in-out 8 alternate; }
+    @keyframes tpSniff { to { transform: scale(1.35) translateY(-.6px); } }
+    #tysPet.sniff .tp-head { animation: tpNod .64s ease-in-out 2 alternate; }
+    @keyframes tpNod { to { transform: rotate(6deg); } }
+    /* nhấp cà phê */
+    #tysPet .tp-cupg { transform-origin: 50% 100%; }
+    #tysPet.sip .tp-cupg { animation: tpSip 1.8s ease-in-out; }
+    @keyframes tpSip { 25%, 75% { transform: translate(5px, -9px) rotate(-38deg); } }
+    #tysPet.sip .tp-eye { transform: scaleY(.3); }
+    /* quét nhà khi quán vắng */
+    #tysPet.sweep .tp-cup { visibility: hidden; }
+    #tysPet.sweep .tp-broom { display: inline; transform-origin: 0 0; animation: tpSweep .42s ease-in-out infinite alternate; }
+    @keyframes tpSweep { from { transform: rotate(-12deg); } to { transform: rotate(14deg); } }
+    #tysPet.sweep .tp-body { animation: tpRun .84s ease-in-out infinite; }
+    /* đông khách: đổ mồ hôi */
+    #tysPet.busy .tp-sweat { display: inline; animation: tpSweat 1.2s ease-in 3; }
+    @keyframes tpSweat { 0% { opacity: 0; transform: translateY(-2px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(9px); } }
+    #tysPet.busy .tp-body { animation: tpRun .3s ease-in-out 12; }
+    /* dỗi khi bị chọc liên tục */
+    #tysPet .tp-blush { transition: opacity .2s, fill .2s; }
+    #tysPet.grumpy .tp-blush { opacity: 1; fill: #e8664a; }
+    #tysPet.grumpy .tp-body { animation: tpShake .12s linear 6; }
+    @keyframes tpShake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-2px) rotate(-2deg); } 75% { transform: translateX(2px) rotate(2deg); } }
+    /* nhảy múa */
+    #tysPet.dance .tp-body { animation: tpDance 2.6s ease-in-out; }
+    @keyframes tpDance {
+        0% { transform: none; } 10% { transform: translateY(-10px) rotate(-12deg); } 20% { transform: none; }
+        30% { transform: translateY(-10px) rotate(12deg) scaleX(-1); } 40% { transform: scaleX(-1); }
+        50% { transform: translateY(-8px) rotate(-8deg) scaleX(-1); } 60% { transform: scale(1.1, .88); }
+        78% { transform: translateY(-24px) rotate(200deg); } 92% { transform: rotate(360deg) scale(1.06, .92); } 100% { transform: rotate(360deg); } }
+    #tysPet.dance .tp-f1 { animation: tpStep .26s ease-in-out 10; }
+    #tysPet.dance .tp-f2 { animation: tpStep .26s ease-in-out -.13s 10; }
+    #tysPet.dance .tp-tail { animation: tpTailRun .26s ease-in-out 10; }
+    /* chóng mặt sau khi bị ném */
+    #tysPet .tp-dizzy { position: absolute; left: 36%; top: -4px; width: 40px; height: 14px; margin-left: -6px; display: none; pointer-events: none; transform: scaleY(.38); }
+    #tysPet.face-l .tp-dizzy { left: 6%; }
+    #tysPet.dizzy .tp-dizzy { display: block; }
+    #tysPet .tp-dizzy span { position: absolute; inset: 0; animation: tpOrbit .9s linear infinite; }
+    #tysPet .tp-dizzy i { position: absolute; font: 900 13px/1 sans-serif; color: #e0a43a; font-style: normal; }
+    #tysPet .tp-dizzy i:nth-child(1) { left: 0; top: 0; } #tysPet .tp-dizzy i:nth-child(2) { right: 0; top: 0; } #tysPet .tp-dizzy i:nth-child(3) { left: 14px; bottom: -14px; }
+    @keyframes tpOrbit { to { transform: rotate(360deg); } }
+    #tysPet.dizzy .tp-body { animation: tpWobble .9s ease-in-out infinite; }
+    @keyframes tpWobble { 25% { transform: rotate(-7deg); } 75% { transform: rotate(7deg); } }
+    /* trốn tìm: chỉ ló tai + mắt sau mép bàn */
+    #tysPet.peek .tp-flip { clip-path: inset(-30% -20% 38% -20%); }
+    #tysPet.peek .tp-body { animation: tpPeek 2.6s ease-in-out infinite; }
+    @keyframes tpPeek { 0%, 100% { transform: translateY(26%); } 35%, 65% { transform: translateY(8%); } }
+    #tysPet.peek::after, #tysPet.peek .tp-aura, #tysPet.peek .tp-speed { display: none; }
+    #tysPet.thrown .tp-body { animation: none; }
     /* phụ kiện theo cấp */
     #tysPet .tp-cup, #tysPet .tp-scarf, #tysPet .tp-stail, #tysPet .tp-aura, #tysPet .tp-crown { display: none; }
     #tysPet.lv1 .tp-cup { display: inline; }
@@ -11278,16 +11396,24 @@ function togglePassVisibility(inputId, btn) {
     #tysPet.steam .tp-steam.b { animation-delay: 1s; }
     @keyframes tpSteam { 0% { opacity: 0; transform: translateY(2px); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(-5px); } }
     #tysPet .tp-stail { transform-origin: 100% 0; }
-    #tysPet.run .tp-stail { animation: tpFlap .2s ease-in-out infinite alternate; }
+    #tysPet.run .tp-stail, #tysPet.dance .tp-stail { animation: tpFlap .2s ease-in-out infinite alternate; }
     @keyframes tpFlap { from { transform: rotate(-6deg); } to { transform: rotate(10deg); } }
     #tysPet .tp-aura { position: absolute; left: -22%; top: -14%; width: 144%; height: 144%; border-radius: 50%; pointer-events: none;
                        background: radial-gradient(circle, rgba(255,241,207,.9), rgba(243,216,146,.42) 42%, rgba(225,182,110,0) 70%);
                        animation: tpAura 2.2s ease-in-out infinite; }
     @keyframes tpAura { 50% { transform: scale(1.12); opacity: .65; } }
-    /* tim khi được vuốt ve, vòng sáng khi lên cấp */
+    /* tim, nốt nhạc, vụn bánh, bụi quét, vòng sáng lên cấp, phô mai rơi */
     .tp-heart { position: absolute; z-index: 27; width: 14px; height: 14px; pointer-events: none; animation: tpHeart 1.3s ease-out forwards; }
     @keyframes tpHeart { 0% { opacity: 0; transform: translate(0, 0) scale(.4); } 20% { opacity: 1; transform: translate(var(--dx), -10px) scale(1); }
                          100% { opacity: 0; transform: translate(calc(var(--dx) * 2), -46px) scale(.8); } }
+    .tp-note { position: absolute; z-index: 27; pointer-events: none; font: 800 15px/1 serif; color: #a0631f; animation: tpNote 1.5s ease-out forwards; }
+    @keyframes tpNote { 0% { opacity: 0; transform: translate(0, 0) rotate(-10deg); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), -44px) rotate(14deg); } }
+    .tp-crumb { position: absolute; z-index: 23; width: 3px; height: 3px; border-radius: 1px; background: #e9b949; pointer-events: none; animation: tpCrumb .7s ease-in forwards; }
+    @keyframes tpCrumb { 0% { opacity: 1; transform: translate(0, 0); } 100% { opacity: 0; transform: translate(var(--dx), 16px); } }
+    .tp-dust { position: absolute; z-index: 21; width: 9px; height: 9px; border-radius: 50%; pointer-events: none; background: rgba(170,140,100,.35); animation: tpDust .8s ease-out forwards; }
+    @keyframes tpDust { from { opacity: .9; transform: scale(.4); } to { opacity: 0; transform: translate(var(--dx), -8px) scale(1.8); } }
+    .tp-drop { position: absolute; z-index: 27; width: 16px; height: 14px; pointer-events: none; animation: tpDrop .6s cubic-bezier(.5,0,.9,.5) forwards; }
+    @keyframes tpDrop { from { opacity: 0; transform: translateY(-14px) rotate(-30deg); } 25% { opacity: 1; } to { opacity: 1; transform: translateY(28px) rotate(10deg); } }
     .tp-poof { position: absolute; z-index: 21; width: 64px; height: 64px; border-radius: 50%; pointer-events: none;
                background: radial-gradient(circle, rgba(255,241,207,.95), rgba(225,182,110,.5) 40%, transparent 70%); animation: tpPoof .8s ease-out forwards; }
     @keyframes tpPoof { from { opacity: 1; transform: scale(.3); } to { opacity: 0; transform: scale(2.4); } }
@@ -11303,13 +11429,26 @@ function togglePassVisibility(inputId, btn) {
                         background: #fffaf0; border-right: 1px solid rgba(201,148,74,.5); border-bottom: 1px solid rgba(201,148,74,.5); transform: rotate(45deg); }
     #tysPetSay.below::after { bottom: auto; top: -6px; transform: rotate(225deg); }
     #tysPetSay b { color: #a0631f; font-weight: 800; }
+    /* menu chơi với bé (mở khi giữ) */
+    #tysPetMenu { position: absolute; left: 0; top: 0; z-index: 29; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; width: 200px;
+                  pointer-events: none; visibility: hidden; }
+    #tysPetMenu.in { pointer-events: auto; visibility: visible; }
+    #tysPetMenu button { padding: 7px 12px; border-radius: 999px; background: #fffaf0; color: #3a2614; border: 1px solid rgba(201,148,74,.55);
+                         font: 700 12px/1.2 'Plus Jakarta Sans', sans-serif; box-shadow: 0 6px 16px rgba(40,25,10,.2); cursor: pointer;
+                         opacity: 0; transform: translateY(8px) scale(.85); transition: opacity .18s ease, transform .26s cubic-bezier(.2,1.5,.4,1);
+                         -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+    #tysPetMenu.in button { opacity: 1; transform: none; }
+    #tysPetMenu.in button:nth-child(2) { transition-delay: .04s; } #tysPetMenu.in button:nth-child(3) { transition-delay: .08s; } #tysPetMenu.in button:nth-child(4) { transition-delay: .12s; }
+    #tysPetMenu button:active { transform: scale(.94); background: #f6e7c8; }
+    html[data-theme="dark"] #tysPetMenu button { background: #2a1f14; color: #f6e7c8; border-color: rgba(225,182,110,.45); }
     @media (prefers-reduced-motion: reduce) { #tysPet *, #tysPet { animation: none !important; transition: none !important; } }
 </style>
 <script>
 (function () {
     'use strict';
     var SIZE = 64;
-    var host = null, el = null, bub = null, x = 0, y = 0, level = -1, moving = false, dragging = false, sleeping = false, away = false;
+    var host = null, el = null, bub = null, menu = null, x = 0, y = 0, level = -1, moving = false, dragging = false, sleeping = false, away = false;
+    var mode = '';   // hoạt động đang làm: eat | peek | dance | throw | sweep | sip | yawn | visit
     var lastEvent = Date.now(), lastMapTouch = 0, lastTap = 0, nearSaid = -1, homeF = null, moveT = 0, sayT = 0, typeT = 0;
 
     function C() { return document.getElementById('mapContainer'); }
@@ -11326,7 +11465,17 @@ function togglePassVisibility(inputId, btn) {
         for (var i = 0; i < ms.length; i++) if (ms[i].getClientRects().length && getComputedStyle(ms[i]).visibility !== 'hidden') return true;
         return false;
     }
+    function free() { return !!el && !moving && !dragging && !mode && !sleeping && !away; }
     function tName(i) { try { return tableName(i); } catch (e) { return 'Bàn ' + i; } }
+    function later(fn, ms) { return setTimeout(fn, ms); }
+
+    /* ---------- Thống kê nhỏ trong ngày (chỉ để bé nói chuyện) ---------- */
+    function stats() {
+        var d = new Date().toDateString();
+        try { var s = JSON.parse(localStorage.getItem('tys_pet_stats') || 'null'); if (s && s.d === d) return s; } catch (e) {}
+        return { d: d };
+    }
+    function bump(k) { var s = stats(); s[k] = (s[k] || 0) + 1; try { localStorage.setItem('tys_pet_stats', JSON.stringify(s)); } catch (e) {} return s[k]; }
 
     /* ---------- Hình chú chuột (nhìn nghiêng, quay sang phải) ---------- */
     var SVG = '<svg class="tp-svg" viewBox="0 0 100 100" aria-hidden="true">' +
@@ -11344,38 +11493,62 @@ function togglePassVisibility(inputId, btn) {
             '<circle cx="68" cy="48" r="16.5" fill="url(#tpFur)"/>' +
             '<ellipse cx="81" cy="52.5" rx="12.5" ry="8.6" fill="url(#tpFur)"/>' +
             '<g class="tp-ear"><circle cx="58.5" cy="30" r="11.5" fill="url(#tpFur)"/><circle cx="58.5" cy="30.5" r="7.4" fill="url(#tpEarIn)"/></g>' +
-            '<ellipse cx="73" cy="57" rx="3.8" ry="2.3" fill="#ef9f80" opacity=".55"/>' +
+            '<ellipse class="tp-blush" cx="73" cy="57" rx="3.8" ry="2.3" fill="#ef9f80" opacity=".55"/>' +
+            '<ellipse class="tp-cheekb" cx="77" cy="57.5" rx="5" ry="4" fill="#e9be78"/>' +
             '<g class="tp-eye"><ellipse cx="75" cy="45.5" rx="3.1" ry="3.9" fill="#2a1a0c"/><circle cx="76.2" cy="44" r="1.15" fill="#fff"/></g>' +
             '<path class="tp-eh" d="M71.6 47Q75 42.5 78.4 47" fill="none" stroke="#2a1a0c" stroke-width="2" stroke-linecap="round"/>' +
             '<path class="tp-es" d="M71.6 45.5Q75 48.5 78.4 45.5" fill="none" stroke="#2a1a0c" stroke-width="1.8" stroke-linecap="round"/>' +
-            '<circle cx="92.6" cy="51.5" r="2.9" fill="#5a3518"/>' +
+            '<path class="tp-ex" d="M72.4 42.6l5.2 5.2M77.6 42.6l-5.2 5.2" fill="none" stroke="#2a1a0c" stroke-width="1.7" stroke-linecap="round"/>' +
+            '<path class="tp-sweat" d="M57 38q-2.6 3.6 0 5.2q2.6-1.6 0-5.2z" fill="#8fc5e8" stroke="#5b9ac4" stroke-width=".6"/>' +
+            '<circle class="tp-nose" cx="92.6" cy="51.5" r="2.9" fill="#5a3518"/>' +
             '<path d="M87 54.5L99 51.5M87 56.5L99 58.5" stroke="#7a5230" stroke-width=".8" stroke-linecap="round" opacity=".7"/>' +
             '<path d="M84.5 58.5q2 2 4 0" fill="none" stroke="#5a3518" stroke-width="1.2" stroke-linecap="round"/>' +
+            '<ellipse class="tp-mo" cx="87" cy="59.6" rx="2.6" ry="2.3" fill="#5a2414"/>' +
+            '<g class="tp-cheese"><path d="M88.5 61.5l9.5-5 .8 8.2z" fill="#f4c542" stroke="#c99a1c" stroke-width=".8" stroke-linejoin="round"/><circle cx="95" cy="61.6" r="1.1" fill="#d9a21f"/></g>' +
             '<g class="tp-crown"><path d="M63 33.5l1.6-11 5.2 5.6 4.4-9 4.4 9 5.2-5.6 1.6 11z" fill="url(#tpCrown)" stroke="#8a5a1f" stroke-width=".9" stroke-linejoin="round"/>' +
                 '<circle cx="74.2" cy="29" r="1.7" fill="#c0392b"/><circle cx="67.5" cy="30.5" r="1.1" fill="#fff6dc"/><circle cx="80.8" cy="30.5" r="1.1" fill="#fff6dc"/></g>' +
         '</g>' +
         '<g class="tp-scarf"><path d="M55 58.5q12 6.5 24 0l.4 5.4q-12.4 6.6-24.8 0z" fill="#b5402e"/><path d="M55.5 60.5q12 6 23.5 0" fill="none" stroke="#e0705b" stroke-width=".9" opacity=".8"/></g>' +
-        '<g class="tp-cup"><path class="tp-steam" d="M71 63q-2-2.2 0-4.4t0-4.4"/><path class="tp-steam b" d="M76 63q-2-2.2 0-4.4t0-4.4"/>' +
+        '<g class="tp-cup"><g class="tp-cupg"><path class="tp-steam" d="M71 63q-2-2.2 0-4.4t0-4.4"/><path class="tp-steam b" d="M76 63q-2-2.2 0-4.4t0-4.4"/>' +
             '<path d="M66.5 64.5h14l-1.7 11.6a2.5 2.5 0 0 1-2.5 2.1h-5.6a2.5 2.5 0 0 1-2.5-2.1z" fill="#fff6e4" stroke="#8a5a1f" stroke-width="1.2"/>' +
             '<path d="M80.2 67.2h2.1a3.2 3.2 0 0 1 0 6.4h-2.6" fill="none" stroke="#8a5a1f" stroke-width="1.2"/>' +
-            '<rect x="67.2" y="67.4" width="12.6" height="3" fill="#C9944A"/></g>' +
+            '<rect x="67.2" y="67.4" width="12.6" height="3" fill="#C9944A"/></g></g>' +
+        '<g class="tp-broom"><path d="M70 60L93 84" stroke="#8a5a1f" stroke-width="2.2" stroke-linecap="round"/>' +
+            '<path d="M89 79.5l9.5 9.5-4.5 5.5-11-6z" fill="#e2b55c" stroke="#a9793a" stroke-width=".8" stroke-linejoin="round"/>' +
+            '<path d="M87 85l8 5M88.5 83l8.5 5.5" stroke="#b8893a" stroke-width=".6"/></g>' +
         '<ellipse cx="66.5" cy="74.5" rx="5.6" ry="3.9" fill="#c99447"/>' +
         '</svg>';
     var HEART = '<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.2 0 3.6 1.3 4.3 2.6.7-1.3 2.1-2.6 4.3-2.6 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z" fill="#e0705b"/></svg>';
+    var CHEESE = '<svg viewBox="0 0 16 14"><path d="M1 12L15 2l.5 10z" fill="#f4c542" stroke="#c99a1c" stroke-width="1" stroke-linejoin="round"/><circle cx="11" cy="9" r="1.4" fill="#d9a21f"/><circle cx="7.5" cy="10.6" r=".9" fill="#d9a21f"/></svg>';
 
     /* ---------- Lời thoại ---------- */
     var L = {
         unpaid: ['<b>{t}</b> chưa thanh toán nè!', 'Ê, <b>{t}</b> chưa thu tiền đó nha!', '<b>{t}</b> đang chờ thanh toán kìa!', 'Ghé <b>{t}</b> thu tiền giúp mình nha!'],
         overdue: ['<b>{t}</b> ngồi lâu rồi, nhớ ghé thu tiền nha!', '<b>{t}</b> quá 45 phút rồi đó!', 'Nhắc nhẹ: <b>{t}</b> chưa thanh toán lâu rồi nè!'],
         paid: ['Ting ting! Xong thêm một bàn rồi!', 'Yeah! Thu tiền ngon lành!', 'Tuyệt vời, cả team giỏi quá!', 'Ting! Cảm ơn khách iu!'],
+        combo: ['Combo <b>x{n}</b>! Thu tiền liên tục luôn!', 'Liên hoàn <b>{n} bàn</b>! Quá dữ!', '<b>{n} bàn</b> liền tay, nhảy mừng thôi!'],
         fresh: ['Có khách mới ở <b>{t}</b> kìa!', '<b>{t}</b> vừa lên đơn, chiến thôi!', 'Khách tới <b>{t}</b> rồi, chào khách nha!'],
-        tap: ['Chít chít!', 'Mình là chuột TYS, mình trông quán giúp nha!', 'Chạm nhẹ thôi, mình nhột!', 'Hôm nay bạn làm tốt lắm đó!', 'Cười lên nè, khách thích lắm!'],
+        tap: ['Chít chít!', 'Mình là chuột TYS, mình trông quán giúp nha!', 'Chạm nhẹ thôi, mình nhột!', 'Hôm nay bạn làm tốt lắm đó!', 'Cười lên nè, khách thích lắm!', 'Giữ mình lâu lâu để chơi với mình nha!'],
         spin: ['Wheee!', 'Chóng mặt quá đi!', 'Xem mình múa nè!'],
+        grumpy: ['Thôi mà, chọc hoài à!', 'Hứ! Mình dỗi rồi đó!', 'Nhột quá, tha cho mình đi!'],
         pet: ['Hihi, nhột quá!', 'Thương nhất luôn!', 'Vuốt nữa đi mà!', 'Dễ chịu ghê!'],
         lift: ['Ối, cho mình xuống!', 'Bay nè!', 'Đi đâu vậy ta?'],
         drop: ['Chỗ này được nè!', 'Nhà mới của mình đây!', 'Ok, mình ngồi đây nha!'],
+        thrown: ['Áaaa…!', 'Bay xa quá!', 'Ui da!'],
+        dizzy: ['Chóng mặt quá… mọi thứ quay quay…', 'Ai ném mình vậy nè…', 'Sao quay vòng vòng thế này…'],
         wake: ['Ơ, mình ngủ quên!', 'Dậy rồi, dậy rồi!', 'Có việc hả? Mình đây!'],
-        chat: ['Nhớ uống nước nha!', 'Hít thở sâu nào, mọi thứ ổn hết!', 'Hôm nay team mình đỉnh quá!', 'Mỏi thì duỗi vai một chút nha!', 'Mùi cà phê thơm ghê!', 'Có mình trông quán rồi, yên tâm nha!'],
+        yum: ['Ngon quá! Cảm ơn nha!', 'Phô mai thơm ghê!', 'Măm măm, no bụng rồi!'],
+        full: ['No căng bụng rồi, để dành mai ăn nha!', 'Hôm nay ăn nhiều quá rồi, mình phải giữ dáng!'],
+        dance: ['Nhạc lên nào!', 'Lắc lư theo điệu nhạc nè!', 'Một, hai, ba… quay!'],
+        seek: ['Nhắm mắt đếm tới 3 nha… mình đi trốn đây!', 'Trốn tìm nè! Tìm mình đi!'],
+        rush: ['Đông khách quá, cố lên cả team!', 'Bận rộn ghê, mình chạy phụ nè!', 'Khách đông vui quá, giữ bình tĩnh nha!'],
+        clear: ['Hết bàn chờ thanh toán rồi, giỏi quá!', 'Sạch bàn chờ! Nghỉ tay xíu nha!'],
+        sweep: ['Quán vắng, mình quét nhà xíu.', 'Dọn dẹp sạch sẽ chờ khách nè!'],
+        sip: ['Nhấp ngụm cà phê cho tỉnh nè.', 'Cà phê quán mình ngon số một!'],
+        dark: ['Tắt đèn rồi hả? Mình vẫn thấy đường nè!', 'Giao diện tối, ngầu ghê!'],
+        light: ['Sáng sủa quá!', 'Bật đèn lên rồi, rõ ràng ghê!'],
+        chat: ['Nhớ uống nước nha!', 'Hít thở sâu nào, mọi thứ ổn hết!', 'Hôm nay team mình đỉnh quá!', 'Mỏi thì duỗi vai một chút nha!', 'Mùi cà phê thơm ghê!',
+               'Có mình trông quán rồi, yên tâm nha!', 'Khách vui là mình vui!', 'Nhớ kiểm tra lại món trước khi mang ra nha!', 'Mình thích nghe tiếng ting ting lắm!'],
         lvl: { 1: 'Mình được ly cà phê rồi nè!', 2: 'Quàng khăn vào, tăng tốc thôi!', 3: 'Nóng quá, bùng nổ luôn!', 4: 'Đội vương miện rồi, hôm nay đỉnh thật!' }
     };
     function greet() {
@@ -11392,6 +11565,13 @@ function togglePassVisibility(inputId, btn) {
         if (h.near) return 'Sắp lên cấp <b>' + h.next + '</b> rồi, cố thêm chút xíu nữa!';
         if (!h.lvl) return 'Hôm nay mình chưa có quà gì cả. Cùng hướng tới cấp <b>' + h.next + '</b> nha!';
         return 'Mình đang ở cấp <b>' + h.name + '</b>! Cấp tiếp theo là <b>' + h.next + '</b> đó.';
+    }
+    function tapLine() {
+        var r = Math.random(), s = stats();
+        if (r < 0.45) return hint();
+        if (r < 0.65) { var u = unpaidAll(); if (u.n) return 'Đang có <b>' + u.n + ' bàn</b> chưa thanh toán' + (u.oldest ? ', lâu nhất là <b>' + esc(tName(u.oldest.i)) + '</b> (' + u.oldest.min + ' phút).' : '.'); }
+        if (r < 0.75 && (s.pets || s.feeds)) return 'Hôm nay bạn đã vuốt mình <b>' + (s.pets || 0) + ' lần</b>, cho ăn <b>' + (s.feeds || 0) + ' lần</b> rồi đó!';
+        return pick(L.tap);
     }
 
     /* ---------- Vị trí & di chuyển ---------- */
@@ -11416,42 +11596,45 @@ function togglePassVisibility(inputId, btn) {
         clearTimeout(moveT);
         if (d < 3) { if (cb) cb(); return; }
         if (Math.abs(dx) > 4) setFace(dx < 0 ? -1 : 1);
-        var dur = calm() ? 0 : Math.round(clamp(d / (speed || 230) * 1000, 350, 3200));
-        el.classList.add('run'); moving = true;
+        var sp = speed || 230;
+        var dur = calm() ? 0 : Math.round(clamp(d / sp * 1000, 350, 3200));
+        el.classList.add('run'); el.classList.toggle('walk', sp < 150); moving = true;
         place(nx, ny, dur);
-        moveT = setTimeout(function () { el.classList.remove('run'); moving = false; if (cb) cb(); }, dur + 40);
+        moveT = setTimeout(function () { el.classList.remove('run', 'walk'); moving = false; if (cb) cb(); }, dur + 40);
     }
     function goHome(cb) { var h = homePos(); moveTo(h.x, h.y, function () { away = false; el.classList.remove('away'); setFace(1); if (cb) cb(); }); }
     function stopMove() {
         clearTimeout(moveT);
         if (moving) { var v = visualPos(); place(v.x, v.y, 0); }
-        el.classList.remove('run'); moving = false;
+        el.classList.remove('run', 'walk'); moving = false;
     }
 
     /* ---------- Bong bóng thoại (gõ chữ dần) ---------- */
     function hideSay() { clearTimeout(sayT); clearInterval(typeT); if (bub) bub.classList.remove('in'); }
     function say(html, ms) {
         if (!bub || !shown()) return;
+        closeMenu();
         clearTimeout(sayT); clearInterval(typeT);
         bub.style.width = ''; bub.innerHTML = html;
         var c = C(), cw = c.clientWidth, w = Math.min(220, bub.offsetWidth), h = bub.offsetHeight;
         bub.style.width = w + 'px';
-        var cx = x + SIZE / 2, left = clamp(cx - w / 2, 6, cw - w - 6), top = y - h - 6, below = false;
+        var top0 = mode === 'peek' ? y + SIZE * 0.1 : y;
+        var cx = x + SIZE / 2, left = clamp(cx - w / 2, 6, cw - w - 6), top = top0 - h - 6, below = false;
         if (top < 6) { top = y + SIZE + 6; below = true; }
         bub.classList.toggle('below', below);
         bub.style.left = Math.round(left) + 'px'; bub.style.top = Math.round(top) + 'px';
         bub.style.setProperty('--tx', Math.round(clamp(cx - left, 14, w - 14)) + 'px');
         bub.classList.remove('in'); void bub.offsetWidth; bub.classList.add('in');
         var plain = bub.textContent;
-        if (!calm() && plain.length > 4) {
-            // gõ chữ: ẩn dần bằng cách cắt nội dung (giữ thẻ <b>)
+        if (!calm() && plain.length > 4 && plain.length < 90) {
+            // gõ chữ: hiện dần (giữ thẻ <b>), câu dài thì hiện luôn cho nhẹ máy
             var full = html, n = 0, total = plain.length;
             bub.innerHTML = '';
             typeT = setInterval(function () {
-                n = Math.min(total, n + 2);
+                n = Math.min(total, n + 3);
                 bub.innerHTML = cut(full, n);
                 if (n >= total) clearInterval(typeT);
-            }, 28);
+            }, 40);
         }
         sayT = setTimeout(hideSay, ms || clamp(plain.length * 75, 2600, 6000));
     }
@@ -11466,30 +11649,60 @@ function togglePassVisibility(inputId, btn) {
         return out;
     }
 
-    /* ---------- Biểu cảm ---------- */
+    /* ---------- Biểu cảm & hạt nhỏ ---------- */
     function flash(cls, ms) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(function () { el.classList.remove(cls); }, ms); }
     function wake(silent) {
         lastEvent = Date.now();
         if (sleeping) { sleeping = false; el.classList.remove('sleep'); if (!silent) { flash('jump', 650); say(pick(L.wake)); } }
     }
+    function bit(cls, html, left, top, life, dx) {
+        var s = document.createElement('span'); s.className = cls; if (html) s.innerHTML = html;
+        s.style.left = left + 'px'; s.style.top = top + 'px'; s.style.setProperty('--dx', dx + 'px');
+        host.appendChild(s); setTimeout(function () { s.remove(); }, life);
+        return s;
+    }
     function hearts(n) {
         for (var i = 0; i < n; i++) (function (k) {
-            setTimeout(function () {
-                var hh = document.createElement('span'); hh.className = 'tp-heart'; hh.innerHTML = HEART;
-                hh.style.left = (x + SIZE / 2 - 7 + (Math.random() * 16 - 8)) + 'px'; hh.style.top = (y + 4) + 'px';
-                hh.style.setProperty('--dx', (Math.random() * 16 - 8) + 'px');
-                host.appendChild(hh); setTimeout(function () { hh.remove(); }, 1400);
-            }, k * 180);
+            setTimeout(function () { bit('tp-heart', HEART, x + SIZE / 2 - 7 + (Math.random() * 16 - 8), y + 4, 1400, Math.random() * 16 - 8); }, k * 180);
         })(i);
     }
-    function poof() {
-        var p = document.createElement('span'); p.className = 'tp-poof';
-        p.style.left = x + 'px'; p.style.top = y + 'px';
-        host.appendChild(p); setTimeout(function () { p.remove(); }, 900);
+    function notes(n) {
+        if (calm()) return;
+        for (var i = 0; i < n; i++) (function (k) {
+            setTimeout(function () { var s = bit('tp-note', '', x + SIZE / 2 + (Math.random() * 30 - 15), y + 2, 1600, Math.random() * 30 - 15); s.textContent = k % 2 ? '♫' : '♪'; }, k * 300);
+        })(i);
     }
+    function mouthX() { return el.classList.contains('face-l') ? x + SIZE * 0.1 : x + SIZE * 0.86; }
+    function crumbs(n) {
+        if (calm()) return;
+        for (var i = 0; i < n; i++) (function (k) {
+            setTimeout(function () { bit('tp-crumb', '', mouthX() + (Math.random() * 6 - 3), y + SIZE * 0.6, 750, Math.random() * 14 - 7); }, k * 220);
+        })(i);
+    }
+    function dust(n) {
+        if (calm()) return;
+        for (var i = 0; i < n; i++) (function (k) {
+            setTimeout(function () { if (el.classList.contains('sweep')) bit('tp-dust', '', mouthX() + (Math.random() * 10 - 5), y + SIZE * 0.82, 850, Math.random() * 16 - 8); }, k * 260);
+        })(i);
+    }
+    function poof() { bit('tp-poof', '', x, y, 900, 0); }
 
-    /* ---------- Đi nhắc bàn chưa thanh toán ---------- */
+    /* ---------- Bàn chưa thanh toán ---------- */
     var lastTarget = 0;
+    function unpaidAll() {
+        var n = 0, oldest = null, now = Date.now();
+        try {
+            for (var i = 1; i <= TOTAL_TABLES; i++) {
+                var t = tablesData[i];
+                if (!t || t.status !== 'unpaid' || !(t.items && t.items.length)) continue;
+                try { if (isHiddenTable(i)) continue; } catch (e) {}
+                n++;
+                if (t.startTime && (!oldest || t.startTime < oldest.since)) oldest = { i: i, since: t.startTime };
+            }
+        } catch (e) {}
+        if (oldest) oldest.min = Math.max(1, Math.round((now - oldest.since) / 60000));
+        return { n: n, oldest: oldest };
+    }
     function unpaidList() {
         var out = [], now = Date.now();
         try {
@@ -11503,89 +11716,311 @@ function togglePassVisibility(inputId, btn) {
         } catch (e) {}
         return out.sort(function (a, b) { return a.since - b.since; });
     }
+    function inView(r, cr) { return r.width >= 8 && r.right > cr.left + 10 && r.left < cr.right - 10 && r.bottom > cr.top + 10 && r.top < cr.bottom - 10; }
     function spotFor(t) {
         var c = C(), cr = c.getBoundingClientRect(), r = t.el.getBoundingClientRect();
-        if (r.width < 8 || r.right < cr.left + 10 || r.left > cr.right - 10 || r.bottom < cr.top + 10 || r.top > cr.bottom - 10) return null;
+        if (!inView(r, cr)) return null;
         var yy = clamp(r.bottom - cr.top - SIZE + 4, 6, c.clientHeight - SIZE - 6);
         var xl = r.left - cr.left - SIZE + 8, xr = r.right - cr.left - 8;
         if (xl >= 6) return { x: xl, y: yy, face: 1 };
         if (xr <= c.clientWidth - SIZE - 6) return { x: xr, y: yy, face: -1 };
         return null;
     }
+    function visit(t, line, stay) {
+        var s = spotFor(t); if (!s) return false;
+        lastTarget = t.i; wake(true); away = true; el.classList.add('away');
+        moveTo(s.x, s.y, function () {
+            setFace(s.face);
+            say(line, (stay || 4800) - 600);
+            flash('tap', 1600);
+            setTimeout(function () { if (!dragging && away && !mode) goHome(); }, stay || 4800);
+        });
+        return true;
+    }
     function patrol() {
-        if (!shown() || uiBusy() || moving || dragging || sleeping && Math.random() < 0.5) return false;
+        if (!shown() || uiBusy() || moving || dragging || mode || sleeping && Math.random() < 0.5) return false;
         var list = unpaidList(); if (!list.length) return false;
         var cand = list.filter(function (t) { return t.i !== lastTarget; }); if (!cand.length) cand = list;
         cand.sort(function (a, b) { return (b.over - a.over) || (a.since - b.since); });
         for (var k = 0; k < cand.length; k++) {
-            var s = spotFor(cand[k]); if (!s) continue;
-            var t = cand[k]; lastTarget = t.i; wake(true); away = true; el.classList.add('away');
-            moveTo(s.x, s.y, function () {
-                setFace(s.face);
-                say(pick(t.over ? L.overdue : L.unpaid).replace('{t}', esc(tName(t.i))), 4200);
-                flash('tap', 1600);
-                setTimeout(function () { if (!dragging && away) goHome(); }, 4800);
-            });
-            return true;
+            if (visit(cand[k], pick(cand[k].over ? L.overdue : L.unpaid).replace('{t}', esc(tName(cand[k].i))))) return true;
         }
         return false;
     }
+    // "Bàn nào chờ?": nói tổng số bàn chờ rồi chạy tới bàn chờ lâu nhất
+    function report() {
+        var u = unpaidAll();
+        if (!u.n) { el.classList.add('happy'); setTimeout(function () { el.classList.remove('happy'); }, 1600); flash('jump', 650); say('Không có bàn nào chờ thanh toán. Tuyệt vời!', 2800); return; }
+        var line = 'Có <b>' + u.n + ' bàn</b> chưa thanh toán' + (u.oldest ? ', lâu nhất là <b>' + esc(tName(u.oldest.i)) + '</b> (' + u.oldest.min + ' phút).' : '.');
+        var list = unpaidList(), t = u.oldest && list.filter(function (q) { return q.i === u.oldest.i; })[0];
+        if (!(t && visit(t, line, 5600))) say(line, 4200);
+    }
 
-    /* ---------- Theo dõi bàn: vừa thu tiền / khách mới ---------- */
-    var snap = null, lastPaidSay = 0, lastFreshSay = 0;
+    /* ---------- Hoạt động / trò chơi ---------- */
+    function feed() {
+        if (mode || !shown()) return;
+        wake(true); stopMove(); away = false; el.classList.remove('away');
+        var n = bump('feeds');
+        if (n > 6) { el.classList.add('grumpy'); setTimeout(function () { el.classList.remove('grumpy'); }, 900); say(pick(L.full), 2800); return; }
+        mode = 'eat'; setFace(1);
+        if (calm()) { say(pick(L.yum), 2400); mode = ''; return; }
+        bit('tp-drop', CHEESE, mouthX() - 6, y - 8, 650, 0);
+        later(function () { el.classList.add('munch'); crumbs(6); }, 600);
+        later(function () {
+            el.classList.remove('munch'); el.classList.add('happy'); flash('jump', 650);
+            say(pick(L.yum), 2400); mode = '';
+            later(function () { el.classList.remove('happy'); }, 1500);
+        }, 2500);
+    }
+    function snack() {   // tự lấy phô mai ra nhấm (không tính lượt cho ăn)
+        mode = 'eat'; el.classList.add('munch'); crumbs(5);
+        later(function () { el.classList.remove('munch'); mode = ''; }, 1900);
+    }
+    function sip() {
+        mode = 'sip'; flash('sip', 1850);
+        later(function () { mode = ''; if (Math.random() < 0.4) say(pick(L.sip), 2400); flash('steam', 4100); }, 1900);
+    }
+    function sweep() {
+        mode = 'sweep'; el.classList.add('sweep'); dust(8);
+        if (Math.random() < 0.5) say(pick(L.sweep), 2400);
+        var h = homePos(), c = C(), d = Math.random() < 0.5 ? -1 : 1, nx = clamp(h.x + d * 46, 6, c.clientWidth - SIZE - 6);
+        away = true; el.classList.add('away');
+        moveTo(nx, h.y, function () {
+            later(function () {
+                dust(4);
+                goHome(function () { el.classList.remove('sweep'); mode = ''; });
+            }, 600);
+        }, 60);
+    }
+    function yawn(thenSleep) {
+        mode = 'yawn'; flash('yawn', 1750);
+        later(function () { mode = ''; if (thenSleep && !moving && !dragging && !away) { sleeping = true; el.classList.add('sleep'); hideSay(); } }, 1800);
+    }
+    function dance(line) {
+        if (mode || !shown()) return;
+        wake(true); stopMove();
+        mode = 'dance'; flash('dance', 2650); notes(6);
+        say(line || pick(L.dance), 2500);
+        later(function () { mode = ''; el.classList.add('happy'); later(function () { el.classList.remove('happy'); }, 900); }, 2700);
+    }
+    function stroll() {
+        var h = homePos(), c = C();
+        var nx = clamp(h.x + (Math.random() * 130 - 65), 6, c.clientWidth - SIZE - 6), ny = clamp(h.y + (Math.random() * 60 - 40), 6, c.clientHeight - SIZE - 6);
+        away = true; el.classList.add('away');
+        moveTo(nx, ny, function () {
+            flash('sniff', 1350);
+            later(function () { if (!dragging && away && !mode) goHome(); }, 1500 + Math.random() * 1200);
+        }, 85);
+    }
+
+    // Trốn tìm: bé ló đầu sau mép một bàn trên sơ đồ, chạm trúng bé là tìm ra
+    var seekT = 0, seekFollow = 0, seekStart = 0, seekBtn = null;
+    function peekSpot(btn) {
+        var c = C(), cr = c.getBoundingClientRect(), r = btn.getBoundingClientRect();
+        return { x: clamp(r.left - cr.left + r.width * 0.5 - SIZE / 2 + (btn._off || 0), 4, c.clientWidth - SIZE - 4),
+                 y: clamp(r.top - cr.top - SIZE * 0.62 + 3, -SIZE * 0.2, c.clientHeight - SIZE) };
+    }
+    function hideSeek() {
+        if (mode || !shown()) return;
+        var c = C(), cr = c.getBoundingClientRect(), opts = [];
+        document.querySelectorAll('[id^="table-node-"] .table-btn').forEach(function (b) {
+            var r = b.getBoundingClientRect();
+            if (inView(r, cr) && r.top - cr.top > 46 && r.width > 30) opts.push(b);
+        });
+        if (!opts.length) { say('Không có chỗ nào để trốn hết trơn!', 2400); return; }
+        wake(true); stopMove(); away = false; el.classList.remove('away');
+        mode = 'peek'; seekBtn = pick(opts); seekBtn._off = Math.round(Math.random() * 20 - 10);
+        say(pick(L.seek), 1700);
+        later(function () {
+            if (mode !== 'peek') return;
+            hideSay(); poof();
+            el.style.opacity = '0';
+            later(function () {
+                if (mode !== 'peek') return;
+                var p = peekSpot(seekBtn); place(p.x, p.y, 0); setFace(Math.random() < 0.5 ? -1 : 1);
+                el.classList.add('peek'); el.style.opacity = '';
+                seekStart = Date.now();
+                // sơ đồ bị kéo/phóng thì bé đi theo bàn đang nấp
+                seekFollow = setInterval(function () { if (mode === 'peek' && seekBtn) { var q = peekSpot(seekBtn); if (Math.abs(q.x - x) > 1 || Math.abs(q.y - y) > 1) place(q.x, q.y, 0); } }, 150);
+                seekT = setTimeout(function () { endSeek(false); }, 30000);
+            }, 350);
+        }, 1600);
+    }
+    function endSeek(found) {
+        clearTimeout(seekT); clearInterval(seekFollow);
+        el.classList.remove('peek'); el.style.opacity = ''; mode = '';
+        var p = { x: clamp(x, 6, C().clientWidth - SIZE - 6), y: clamp(y, 6, C().clientHeight - SIZE - 6) }; place(p.x, p.y, 0);
+        flash('jump', 650);
+        if (found) {
+            var s = Math.max(1, Math.round((Date.now() - seekStart) / 1000)), n = bump('finds');
+            hearts(3); el.classList.add('happy'); later(function () { el.classList.remove('happy'); }, 1800);
+            say('Bị bắt rồi! Bạn tìm ra mình sau <b>' + s + ' giây</b>' + (n > 1 ? ' (lần thứ ' + n + ' hôm nay)' : '') + '.', 3200);
+        } else say('Hihi, mình ở đây nè! Lần sau tìm kỹ hơn nha.', 3000);
+        later(function () { if (!dragging && !mode) goHome(); }, 3400);
+    }
+
+    // Bị ném (vuốt mạnh rồi buông): bay, dội tường, chóng mặt rồi lững thững về nhà
+    function throwIt(vx, vy) {
+        mode = 'throw'; bump('throws'); hideSay();
+        el.classList.add('thrown'); el.style.transition = 'none';
+        var c = C(), W = c.clientWidth - SIZE, H = c.clientHeight - SIZE, rot = 0, last = performance.now(), hits = 0;
+        vx = clamp(vx, -3.2, 3.2); vy = clamp(vy, -3.2, 3.2);
+        function step(now) {
+            var dt = Math.min(32, now - last); last = now;
+            x += vx * dt; y += vy * dt; rot += vx * dt * 0.8;
+            if (x < 0) { x = 0; vx = -vx * 0.6; hits++; } else if (x > W) { x = W; vx = -vx * 0.6; hits++; }
+            if (y < 0) { y = 0; vy = -vy * 0.6; hits++; } else if (y > H) { y = H; vy = -vy * 0.6; hits++; }
+            var f = Math.pow(0.935, dt / 16); vx *= f; vy *= f;
+            el.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0) rotate(' + rot + 'deg)';
+            if (Math.hypot(vx, vy) > 0.05) requestAnimationFrame(step); else land();
+        }
+        function land() {
+            x = Math.round(x); y = Math.round(y);
+            el.style.transition = 'transform .3s ease-out';
+            el.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0) rotate(' + Math.round(rot / 360) * 360 + 'deg)';
+            later(function () { el.classList.remove('thrown'); place(x, y, 0); }, 320);
+            el.classList.add('dizzy');
+            say(hits ? 'Ui da! Đụng tường <b>' + hits + ' lần</b> luôn…' : pick(L.dizzy), 2400);
+            later(function () { el.classList.remove('dizzy'); mode = ''; goHome(); }, 2600);
+        }
+        say(pick(L.thrown), 900);
+        requestAnimationFrame(step);
+    }
+
+    // Thả bé lên một bàn: bé báo tình trạng bàn đó rồi về nhà
+    // bàn nằm dưới bé nhiều nhất
+    function tableAt() {
+        var r = el.getBoundingClientRect(), best = 0, bestF = 0;
+        document.querySelectorAll('[id^="table-node-"]').forEach(function (n) {
+            if (n.style.display === 'none') return;
+            var b = (n.querySelector('.table-btn') || n).getBoundingClientRect();
+            var w = Math.min(r.right, b.right) - Math.max(r.left, b.left), h = Math.min(r.bottom, b.bottom) - Math.max(r.top, b.top);
+            if (!(w > 0 && h > 0 && b.width > 4)) return;
+            // tỉ lệ chồng lấn so với vật nhỏ hơn (bàn rất nhỏ khi thu nhỏ sơ đồ)
+            var f = w * h / Math.min(r.width * r.height, b.width * b.height);
+            if (f > 0.4 && f > bestF) { bestF = f; best = +n.id.slice(11) || 0; }
+        });
+        return best;
+    }
+    function tableLine(i) {
+        var t = null; try { t = tablesData[i]; } catch (e) {}
+        var nm = '<b>' + esc(tName(i)) + '</b>';
+        if (!t || t.status === 'empty') return nm + ' đang trống, mình ngồi thử nha!';
+        var n = (t.items || []).length, m = t.startTime ? Math.max(1, Math.round((Date.now() - t.startTime) / 60000)) : 0;
+        if (t.status === 'paid') return nm + ' đã thanh toán rồi, chờ dọn bàn nè.';
+        return nm + ': ' + n + ' món' + (m ? ', ngồi ' + m + ' phút' : '') + ', chưa thanh toán.';
+    }
+
+    /* ---------- Menu chơi với bé (mở sau khi giữ) ---------- */
+    var menuT = 0;
+    function openMenu() {
+        if (!menu || !shown() || mode || dragging) return;
+        clearTimeout(menuT); hideSay();
+        menu.classList.add('in');
+        var c = C(), w = menu.offsetWidth, h = menu.offsetHeight;
+        var left = clamp(x + SIZE / 2 - w / 2, 6, c.clientWidth - w - 6), top = y - h - 10;
+        if (top < 6) top = Math.min(y + SIZE + 8, c.clientHeight - h - 6);
+        menu.style.left = Math.round(left) + 'px'; menu.style.top = Math.round(top) + 'px';
+        menuT = setTimeout(closeMenu, 6000);
+    }
+    function closeMenu() { clearTimeout(menuT); if (menu) menu.classList.remove('in'); }
+    function onMenu(e) {
+        var b = e.target.closest && e.target.closest('button[data-a]'); if (!b) return;
+        e.stopPropagation(); e.preventDefault();
+        var a = b.getAttribute('data-a'); closeMenu(); lastEvent = Date.now();
+        if (a === 'feed') feed(); else if (a === 'seek') hideSeek(); else if (a === 'dance') dance(); else if (a === 'tables') report();
+    }
+
+    /* ---------- Theo dõi bàn: vừa thu tiền / khách mới / đông khách ---------- */
+    var snap = null, sig = '', lastPaidSay = 0, lastFreshSay = 0, lastRush = 0, lastClear = 0, paidTimes = [], prevUnpaid = -1;
     function poll() {
-        var cur = {};
-        try { for (var i = 1; i <= TOTAL_TABLES; i++) cur[i] = tablesData[i] ? tablesData[i].status : 'empty'; } catch (e) { return; }
-        if (snap && shown() && !dragging) {
-            var now = Date.now();
+        var cur = {}, s = '';
+        try { for (var i = 1; i <= TOTAL_TABLES; i++) { var t = tablesData[i]; cur[i] = t ? t.status : 'empty'; s += cur[i][0] + (t && t.total || 0) + ','; } } catch (e) { return; }
+        // tiền bàn chưa thanh toán đổi (kể cả dữ liệu đồng bộ từ máy khác) -> kiểm tra cột mốc
+        if (s !== sig) { if (sig && window.tysMilestoneCheck) window.tysMilestoneCheck(); sig = s; }
+        var nUnpaid = 0; for (var q in cur) if (cur[q] === 'unpaid') nUnpaid++;
+        if (snap && shown() && !dragging && mode !== 'peek' && mode !== 'throw') {
+            var now = Date.now(), paidNow = 0, freshAt = 0;
             for (var j in cur) {
-                if (snap[j] === 'unpaid' && cur[j] === 'paid' && now - lastPaidSay > 8000) {
-                    lastPaidSay = now; wake(true); if (!document.getElementById('msLayer')) { flash('jump', 650); el.classList.add('happy'); setTimeout(function () { el.classList.remove('happy'); }, 1500); say(pick(L.paid), 2600); }
-                    break;
+                if (snap[j] === 'unpaid' && cur[j] === 'paid') paidNow++;
+                if (snap[j] === 'empty' && cur[j] === 'unpaid' && !freshAt) freshAt = +j;
+            }
+            if (paidNow) {
+                for (var p = 0; p < paidNow; p++) paidTimes.push(now);
+                paidTimes = paidTimes.filter(function (t) { return now - t < 5 * 60000; });
+                if (paidTimes.length >= 3 && !document.getElementById('msLayer')) {
+                    var n = paidTimes.length; paidTimes = []; lastPaidSay = now;
+                    dance(pick(L.combo).replace('{n}', n));
+                } else if (now - lastPaidSay > 8000) {
+                    lastPaidSay = now; wake(true);
+                    if (!document.getElementById('msLayer')) { flash('jump', 650); el.classList.add('happy'); setTimeout(function () { el.classList.remove('happy'); }, 1500); say(pick(L.paid), 2600); }
                 }
-                if (snap[j] === 'empty' && cur[j] === 'unpaid' && now - lastFreshSay > 45000 && Math.random() < 0.6) {
-                    lastFreshSay = now; wake(true); if (!moving) say(pick(L.fresh).replace('{t}', esc(tName(+j))), 3000);
-                    break;
-                }
+            } else if (freshAt && now - lastFreshSay > 45000 && Math.random() < 0.6) {
+                lastFreshSay = now; wake(true); if (!moving) say(pick(L.fresh).replace('{t}', esc(tName(freshAt))), 3000);
+            } else if (nUnpaid >= 6 && now - lastRush > 10 * 60000 && free() && !uiBusy()) {
+                lastRush = now; flash('busy', 3700); say(pick(L.rush), 3000);
+            } else if (nUnpaid === 0 && prevUnpaid >= 2 && now - lastClear > 5 * 60000 && !uiBusy()) {
+                lastClear = now; wake(true); flash('jump', 650); el.classList.add('happy'); setTimeout(function () { el.classList.remove('happy'); }, 1500); say(pick(L.clear), 2800);
             }
         }
+        prevUnpaid = nUnpaid;
         snap = cur;
     }
 
-    /* ---------- Chạm / giữ / kéo thả ---------- */
-    var down = null, lpT = 0, longDone = false;
+    /* ---------- Chạm / giữ / kéo thả / ném ---------- */
+    var down = null, lpT = 0, longDone = false, taps = [];
     function onDown(e) {
         e.stopPropagation();
         if (e.button > 0) return;
+        if (mode === 'throw') return;
         try { el.setPointerCapture(e.pointerId); } catch (er) {}
-        down = { x: e.clientX, y: e.clientY }; longDone = false; dragging = false;
+        down = { x: e.clientX, y: e.clientY, pts: [{ t: performance.now(), x: e.clientX, y: e.clientY }] }; longDone = false; dragging = false;
         clearTimeout(lpT);
+        if (mode === 'peek') return;
         lpT = setTimeout(function () {
-            if (!down || dragging) return;
-            longDone = true; wake(true); stopMove();
-            el.classList.add('happy'); hearts(4); say(pick(L.pet), 2400);
+            if (!down || dragging || mode) return;
+            longDone = true; wake(true); stopMove(); bump('pets');
+            el.classList.add('happy'); hearts(4); say(pick(L.pet), 1500);
             setTimeout(function () { el.classList.remove('happy'); }, 1800);
+            setTimeout(openMenu, 900);
         }, 520);
     }
     function onMove(e) {
         if (!down) return;
         var dx = e.clientX - down.x, dy = e.clientY - down.y;
-        if (!dragging && Math.hypot(dx, dy) > 8 && !longDone) {
-            dragging = true; clearTimeout(lpT); wake(true); stopMove(); away = false;
+        if (mode === 'peek') return;
+        if (!dragging && Math.hypot(dx, dy) > 8 && !longDone && !mode) {
+            dragging = true; clearTimeout(lpT); wake(true); stopMove(); away = false; el.classList.remove('away'); closeMenu();
             down.ox = x; down.oy = y; el.classList.add('held'); say(pick(L.lift), 1500);
         }
         if (dragging) {
             var c = C();
             place(clamp(down.ox + dx, 0, c.clientWidth - SIZE), clamp(down.oy + dy, 0, c.clientHeight - SIZE), 0);
             hideSay();
+            var now = performance.now(); down.pts.push({ t: now, x: e.clientX, y: e.clientY });
+            while (down.pts.length > 2 && now - down.pts[0].t > 90) down.pts.shift();
         }
     }
     function onUp(e) {
         if (!down) return;
         clearTimeout(lpT);
-        var wasDrag = dragging; down = null;
+        var wasDrag = dragging, d = down; down = null;
+        if (mode === 'peek') { if (!(e && e.type === 'pointercancel')) endSeek(true); return; }
         if (wasDrag) {
             dragging = false; el.classList.remove('held');
+            // vận tốc lúc buông tay
+            var a = d.pts[0], now = performance.now(), dt = now - a.t, vx = 0, vy = 0;
+            var lastPt = d.pts[d.pts.length - 1];
+            if (dt > 0 && dt < 160 && now - lastPt.t < 60 && e && e.clientX != null) { vx = (e.clientX - a.x) / dt; vy = (e.clientY - a.y) / dt; }
+            if (!calm() && Math.hypot(vx, vy) > 1.1) { throwIt(vx, vy); return; }
+            var tid = tableAt();
+            if (tid) {
+                away = true; el.classList.add('away'); mode = 'visit';
+                flash('jump', 650);
+                later(function () { say(tableLine(tid), 3200); flash('tap', 1600); }, 300);
+                later(function () { mode = ''; if (!dragging) goHome(); }, 3800);
+                return;
+            }
             var c = C(), w = c.clientWidth - SIZE, h = c.clientHeight - SIZE;
             homeF = { fx: w > 0 ? clamp(x / w, 0, 1) : 0, fy: h > 0 ? clamp(y / h, 0, 1) : 1 };
             try { localStorage.setItem('tys_pet_home', JSON.stringify(homeF)); } catch (er) {}
@@ -11593,15 +12028,29 @@ function togglePassVisibility(inputId, btn) {
             return;
         }
         if (longDone || (e && e.type === 'pointercancel')) return;
-        var now = Date.now();
-        wake(true);
-        if (now - lastTap < 360) { flash('spin', 850); say(pick(L.spin), 1800); lastTap = 0; return; }
-        lastTap = now;
+        if (mode) return;
+        var t = Date.now();
+        wake(true); closeMenu();
+        taps = taps.filter(function (q) { return t - q < 2200; }); taps.push(t);
+        if (taps.length >= 5) {   // chọc liên tục -> dỗi, chạy né ra rồi quay lại
+            taps = []; lastTap = 0;
+            el.classList.add('grumpy'); say(pick(L.grumpy), 2200);
+            setTimeout(function () {
+                el.classList.remove('grumpy');
+                if (dragging || mode) return;
+                var c = C(), h = homePos(), nx = clamp(h.x + (h.x < c.clientWidth / 2 ? 70 : -70), 6, c.clientWidth - SIZE - 6);
+                away = true; el.classList.add('away');
+                moveTo(nx, h.y, function () { setFace(nx > h.x ? -1 : 1); later(function () { if (!dragging && !mode) goHome(); }, 1600); }, 320);
+            }, 750);
+            return;
+        }
+        if (t - lastTap < 360) { flash('spin', 850); say(pick(L.spin), 1800); lastTap = 0; return; }
+        lastTap = t;
         flash('jump', 650);
-        say(Math.random() < 0.6 ? hint() : pick(L.tap));
+        say(tapLine());
     }
 
-    /* ---------- Vòng sống: chớp mắt, vẫy tai, ngủ, đi tuần, tán gẫu ---------- */
+    /* ---------- Vòng sống ---------- */
     function loopBlink() { if (el && !sleeping) flash('blink', 200); setTimeout(loopBlink, 2500 + Math.random() * 4000); }
     function loopWag() {
         if (el && !sleeping && !moving && !document.hidden) { flash('wag', 2900); if (level >= 1) flash('steam', 4100); }
@@ -11609,12 +12058,27 @@ function togglePassVisibility(inputId, btn) {
     }
     function loopTwitch() { if (el && !sleeping && !moving) flash('twitch', 800); setTimeout(loopTwitch, 7000 + Math.random() * 9000); }
     function loopLook() {
-        if (el && !sleeping && !moving && !dragging && !away && Math.random() < 0.5) { setFace(-1); setTimeout(function () { if (!moving && !away) setFace(1); }, 1400 + Math.random() * 1200); }
+        if (free() && Math.random() < 0.5) { setFace(-1); setTimeout(function () { if (!moving && !away && !mode) setFace(1); }, 1400 + Math.random() * 1200); }
         setTimeout(loopLook, 9000 + Math.random() * 12000);
     }
     function loopSleep() {
-        if (el && !sleeping && !moving && !dragging && !away && Date.now() - lastEvent > 4 * 60000) { sleeping = true; el.classList.add('sleep'); hideSay(); }
+        if (free() && Date.now() - lastEvent > 4 * 60000) { if (calm()) { sleeping = true; el.classList.add('sleep'); hideSay(); } else yawn(true); }
         setTimeout(loopSleep, 15000);
+    }
+    // Sinh hoạt tự do khi rảnh: đi dạo, hít hít, nhấm phô mai, nhấp cà phê, quét nhà khi quán vắng, ngáp
+    function loopIdle() {
+        try {
+            if (free() && shown() && !uiBusy() && !document.hidden && !calm()) {
+                var u = unpaidAll().n, r = Math.random(), late = new Date().getHours() >= 21;
+                if (u === 0 && r < 0.3) sweep();
+                else if (r < 0.55) stroll();
+                else if (r < 0.7 && level >= 1) sip();
+                else if (r < 0.82) snack();
+                else if (r < 0.9 && (late || Date.now() - lastEvent > 90000)) yawn(false);
+                else flash('sniff', 1350);
+            }
+        } catch (e) {}
+        setTimeout(loopIdle, 22000 + Math.random() * 26000);
     }
     function loopPatrol() {
         var ok = false;
@@ -11622,8 +12086,27 @@ function togglePassVisibility(inputId, btn) {
         setTimeout(loopPatrol, ok ? 45000 + Math.random() * 45000 : 20000);
     }
     function loopChat() {
-        if (el && shown() && !uiBusy() && !moving && !dragging && !sleeping && Math.random() < 0.6) say(Math.random() < 0.35 ? greet() : pick(L.chat));
+        if (free() && shown() && !uiBusy() && Math.random() < 0.6) say(Math.random() < 0.3 ? greet() : pick(L.chat));
         setTimeout(loopChat, 150000 + Math.random() * 150000);
+    }
+    // Nhắc chốt ca khi còn ~15 phút (mỗi ca một lần trong ngày)
+    var SHIFT_END = [[12, 0, 'Ca 1'], [18, 0, 'Ca 2'], [22, 30, 'Ca 3']];
+    function loopShift() {
+        try {
+            var now = new Date(), day = now.toDateString(), said = {};
+            try { said = JSON.parse(localStorage.getItem('tys_pet_shift') || '{}'); } catch (e) {}
+            if (said.d !== day) said = { d: day };
+            SHIFT_END.forEach(function (s) {
+                var end = new Date(now); end.setHours(s[0], s[1], 0, 0);
+                var left = (end - now) / 60000;
+                if (left <= 15 && left > 5 && !said[s[2]] && shown() && !uiBusy() && !mode && !dragging) {
+                    said[s[2]] = 1; wake(true); flash('jump', 650);
+                    say('Còn khoảng <b>' + Math.round(left) + ' phút</b> nữa là hết <b>' + s[2] + '</b>, nhớ chốt ca nha!', 5000);
+                    try { localStorage.setItem('tys_pet_shift', JSON.stringify(said)); } catch (e) {}
+                }
+            });
+        } catch (e) {}
+        setTimeout(loopShift, 60000);
     }
 
     /* ---------- API cho cột mốc ---------- */
@@ -11631,18 +12114,22 @@ function togglePassVisibility(inputId, btn) {
         if (!el) return;
         if (n !== level) { for (var k = 1; k <= 4; k++) el.classList.toggle('lv' + k, k <= n); level = n; if (n === 0) nearSaid = -1; }
         el.classList.toggle('excited', !!near);
-        if (near && nearSaid !== n && shown()) { nearSaid = n; setTimeout(function () { if (!uiBusy()) say(hint(), 3600); }, 1500); }
+        if (near && nearSaid !== n && shown()) { nearSaid = n; setTimeout(function () { if (!uiBusy() && !mode) say(hint(), 3600); }, 1500); }
     }
     function levelUp(n) {
         if (!el) return;
-        wake(true); setLevel(n, false); poof(); flash('jump', 650);
+        if (mode === 'peek') endSeek(false);
+        wake(true); setLevel(n, false); poof(); flash('jump', 650); notes(4);
         el.classList.add('happy'); setTimeout(function () { el.classList.remove('happy'); }, 1800);
         setTimeout(function () { say(L.lvl[n] || pick(L.paid), 3400); }, 300);
     }
     window.TysPet = {
         setLevel: setLevel, levelUp: levelUp, say: function (t, ms) { say(esc(t), ms); },
-        anchor: function () { return shown() ? el : null; },
-        patrol: function () { return patrol(); }
+        anchor: function () { return shown() && mode !== 'peek' ? el : null; },
+        patrol: function () { return patrol(); },
+        feed: feed, seek: hideSeek, dance: function () { dance(); }, report: report, menu: openMenu,
+        idle: function (k) { var f = { sweep: sweep, stroll: stroll, sip: sip, snack: snack, yawn: function () { yawn(false); } }[k]; if (f && free()) f(); },
+        state: function () { return { mode: mode, away: away, sleeping: sleeping, moving: moving, x: x, y: y }; }
     };
 
     /* ---------- Khởi tạo ---------- */
@@ -11651,9 +12138,13 @@ function togglePassVisibility(inputId, btn) {
         try { homeF = JSON.parse(localStorage.getItem('tys_pet_home') || 'null'); } catch (e) { homeF = null; }
         el = document.createElement('button');
         el.type = 'button'; el.id = 'tysPet'; el.setAttribute('aria-label', 'Bé chuột TYS');
-        el.innerHTML = '<div class="tp-flip"><span class="tp-aura"></span><div class="tp-body">' + SVG + '</div></div><span class="tp-speed"><i></i><i></i><i></i></span><span class="tp-zz"><b>Z</b><b>z</b><b>z</b></span>';
+        el.innerHTML = '<div class="tp-flip"><span class="tp-aura"></span><div class="tp-body">' + SVG + '</div></div><span class="tp-speed"><i></i><i></i><i></i></span>' +
+            '<span class="tp-zz"><b>Z</b><b>z</b><b>z</b></span><span class="tp-dizzy"><span><i>✦</i><i>✦</i><i>✦</i></span></span>';
         bub = document.createElement('div'); bub.id = 'tysPetSay'; bub.setAttribute('role', 'status');
-        host.appendChild(el); host.appendChild(bub);
+        menu = document.createElement('div'); menu.id = 'tysPetMenu';
+        menu.innerHTML = '<button type="button" data-a="feed">Cho ăn</button><button type="button" data-a="seek">Trốn tìm</button>' +
+                         '<button type="button" data-a="dance">Nhảy múa</button><button type="button" data-a="tables">Bàn nào chờ?</button>';
+        host.appendChild(el); host.appendChild(bub); host.appendChild(menu);
         var h = homePos(); place(h.x, h.y, 0);
         el.addEventListener('pointerdown', onDown);
         el.addEventListener('pointermove', onMove);
@@ -11661,15 +12152,36 @@ function togglePassVisibility(inputId, btn) {
         el.addEventListener('pointercancel', onUp);
         el.addEventListener('click', function (e) { e.stopPropagation(); });
         el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-        host.addEventListener('pointerdown', function (e) { if (e.target !== el && !el.contains(e.target)) lastMapTouch = Date.now(); }, true);
+        menu.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+        menu.addEventListener('click', onMenu);
+        host.addEventListener('pointerdown', function (e) {
+            if (e.target !== el && !el.contains(e.target) && !menu.contains(e.target)) { lastMapTouch = Date.now(); closeMenu(); }
+        }, true);
         host.addEventListener('wheel', function () { lastMapTouch = Date.now(); }, { passive: true });
-        var reflow = function () { if (!el || moving || dragging) return; if (!away) { var p = homePos(); place(p.x, p.y, 0); } else { var c = C(); place(clamp(x, 0, c.clientWidth - SIZE), clamp(y, 0, c.clientHeight - SIZE), 0); } hideSay(); };
+        var reflow = function () {
+            if (!el || moving || dragging || mode === 'peek' || mode === 'throw') return;
+            if (!away) { var p = homePos(); place(p.x, p.y, 0); } else { var c = C(); place(clamp(x, 0, c.clientWidth - SIZE), clamp(y, 0, c.clientHeight - SIZE), 0); }
+            hideSay(); closeMenu();
+        };
         if (window.ResizeObserver) new ResizeObserver(reflow).observe(host); else window.addEventListener('resize', reflow);
-        setInterval(function () { var v = editing() ? 'hidden' : ''; if (el.style.visibility !== v) el.style.visibility = v; poll(); }, 2500);
+        setInterval(function () {
+            var ed = editing(), v = ed ? 'hidden' : '';
+            if (el.style.visibility !== v) { el.style.visibility = v; if (ed) { closeMenu(); hideSay(); if (mode === 'peek') endSeek(false); } }
+            poll();
+        }, 2500);
         poll();
+        // đổi giao diện sáng / tối -> bé nói một câu
+        try {
+            var theme = document.documentElement.getAttribute('data-theme');
+            new MutationObserver(function () {
+                var t = document.documentElement.getAttribute('data-theme');
+                if (t === theme) return; theme = t;
+                if (free() && shown() && !document.getElementById('msLayer')) { flash('twitch', 800); say(pick(t === 'dark' ? L.dark : L.light), 2400); }
+            }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+        } catch (e) {}
         if (window.tysMsRefresh) window.tysMsRefresh(); else setLevel(0, false);
         setTimeout(loopBlink, 2000); setTimeout(loopTwitch, 5000); setTimeout(loopWag, 3000); setTimeout(loopLook, 8000); setTimeout(loopSleep, 30000);
-        setTimeout(loopPatrol, 25000); setTimeout(loopChat, 90000);
+        setTimeout(loopPatrol, 25000); setTimeout(loopChat, 90000); setTimeout(loopIdle, 15000); setTimeout(loopShift, 20000);
         setTimeout(function () { if (!uiBusy()) { flash('jump', 650); say(greet(), 3400); } }, 3500);
     }
     if (document.readyState === 'complete') setTimeout(init, 600);
